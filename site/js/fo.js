@@ -268,8 +268,39 @@ const allokep=matchMedia('(min-width:761px)');
 if(mozog)new ResizeObserver(()=>{if(allokep.matches)lepMeres()}).observe(document.body);
 if(!mozog||!allokep.matches)kozepen(sorok,i=>{keret.dataset.n=i;halk('asdf'[i],.44)});
 if(!finom&&mozog){kozepen($$('.gombok li'),()=>halk(' ',.5),'-55% 0px -44%');kozepen($$('.kepek'),i=>halk('jkl'[i],.4))}
-/* részletek: görgetésre sorban szélesednek ki a gombok, egérrel vagy koppintásra az, amelyikre mutatnak; a „Hang.” meg is szólal */
+/* precizitás: görgetésre sorban szélesednek ki a gombok, egérrel vagy koppintásra az, amelyikre mutatnak; mindig csak a széles él, a többi áll */
 const gomb4=$$('.sor li');
+const [lBetu,lSzin,lMozgas,lHely]=gomb4,szinKep=$$('img',lSzin),proba=$('.proba'),fut4=[false,false,false,false],ora4=[0,0,0,0];
+let szinN=0,sorLat=false;
+function vilag(n){if(n===szinN)return;szinKep.forEach((e,i)=>{e.classList.toggle('alatt',i===szinN);e.classList.toggle('fent',i===n)});szinN=n;lSzin.dataset.n=n}
+if(!sotet())vilag(1);
+const eltolva=[
+  be=>{                                                                    // betű: a króm 2-es betűtípusról betűtípusra folyik; mindig egy kész betűnél áll meg
+    const v=$$('video',lBetu).find(e=>e.classList.contains(sotet()?'csak-sotet':'csak-vilagos'));
+    if(be){$$('video',lBetu).forEach(e=>e!==v&&e.pause());v.onplaying=()=>v.classList.add('fut');v.play().catch(()=>{})}
+    else{const t=v.currentTime%1.7;ora4[0]=setTimeout(()=>v.pause(),v.paused||t<.92?0:(1.78-t)*1000)}
+  },
+  be=>{                                                                    // szín: négy világ egymás után
+    const tovabb=()=>{vilag((szinN+1)%4);ora4[1]=setTimeout(tovabb,2300)};
+    if(be)ora4[1]=setTimeout(tovabb,1300);
+  },
+  be=>{                                                                    // mozgás: a gomb egyszer megmutatja, mit tud, utána a látogatóé
+    if(be&&!proba.dataset.volt){proba.dataset.volt=1;ora4[2]=setTimeout(()=>{proba.setAttribute('aria-pressed',true);ora4[2]=setTimeout(()=>proba.setAttribute('aria-pressed',false),1500)},1150)}
+    else if(!be)proba.setAttribute('aria-pressed',false);
+  },
+  be=>{                                                                    // hangulat: kattan a kapcsoló, elmegy a nap, és halkan megtelik a hely
+    if(be)ora4[3]=setTimeout(()=>{lHely.classList.add('este');const r=lHely.getBoundingClientRect(),x=r.left+r.width/2;if(H.szol){H.le('Enter',.55,x);setTimeout(()=>H.fel('Enter',.4,x),90)}H.hatter(true)},1250);
+    else{lHely.classList.remove('este');H.hatter(false)}
+  }];
+function elet(){
+  if(!mozog)return;
+  gomb4.forEach((e,i)=>{const be=sorLat&&e.classList.contains('akt')&&!document.hidden;if(be!==fut4[i]){fut4[i]=be;clearTimeout(ora4[i]);eltolva[i](be)}});
+}
+new IntersectionObserver(l=>{sorLat=l[0].isIntersecting;elet()},{rootMargin:'-12% 0px'}).observe($('.sor'));
+document.addEventListener('visibilitychange',elet);
+new MutationObserver(()=>{if(fut4[0])eltolva[0](true);if(!fut4[1])vilag(sotet()?0:1)}).observe(html,{attributes:true,attributeFilter:['data-tema']});
+for(const t of['pointerdown','pointerup'])proba.addEventListener(t,e=>{e.stopPropagation();if(finom)H[t==='pointerdown'?'le':'fel'](' ',.95,e.clientX)});
+proba.addEventListener('click',e=>{clearTimeout(ora4[2]);proba.dataset.volt=1;proba.setAttribute('aria-pressed',proba.getAttribute('aria-pressed')!=='true');if(!finom||e.detail===0){const r=proba.getBoundingClientRect(),x=r.left+r.width/2;H.le(' ',.95,x);setTimeout(()=>H.fel(' ',.6,x),110)}});
 let kezben=false,sorHol=[0,2];                                              // telefonon két sor van, mindkettőben egy széles gomb
 if(!allokep.matches)gomb4[2].classList.add('akt');
 function szeles(i,ero=.44){
@@ -277,7 +308,7 @@ function szeles(i,ero=.44){
   if(e.classList.contains('akt'))return;
   par.forEach(x=>x.classList.toggle('akt',x===e));
   const r=e.getBoundingClientRect(),x=r.left+r.width/2;
-  if(i===3&&H.szol)[0,110,205,330,430].forEach((t,n)=>setTimeout(()=>halk('hangs'[n],ero*(.8+.06*n),x),t));else halk('fük'[i]||' ',ero,x);
+  halk('bzmh'[i],ero,x);elet();
 }
 function sorLepes(){
   if(!mozog||kezben)return;

@@ -41,6 +41,19 @@ export function hang(){
     s.start(t,Math.max(0,h[0]+csusz-.002),h[1]+.004);
   }
 
+  // halk háttér: csak akkor töltődik le, amikor először kell; lágyan jön és megy, magától is elhalkul
+  let hatFo,hatForras,hatPuf,hatKell=false,hatOra;
+  async function hatter(kell){
+    hatKell=kell;clearTimeout(hatOra);
+    if(!kell){if(hatFo){hatFo.gain.setTargetAtTime(0,ac.currentTime,.35);hatOra=setTimeout(()=>{hatForras?.stop();hatForras=null},1800)}return}
+    if(!be||ac?.state!=='running')return;
+    try{hatPuf??=await fetch('js/este.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((r,x)=>ac.decodeAudioData(b,r,x)))}catch{return}
+    if(!hatKell)return;
+    if(!hatFo){hatFo=ac.createGain();hatFo.gain.value=0;hatFo.connect(fo)}
+    if(!hatForras){hatForras=ac.createBufferSource();hatForras.buffer=hatPuf;hatForras.loop=true;hatForras.loopStart=.2;hatForras.loopEnd=12.2;hatForras.connect(hatFo);hatForras.start(0,.2)}
+    hatFo.gain.setTargetAtTime(.2,ac.currentTime,.7);hatOra=setTimeout(()=>hatter(false),14000);
+  }
+
   // a feloldásnak magában az érintésben kell megtörténnie; a figyelők maradnak, mert hívás vagy zárolás után újra kellhet
   const indit=()=>{
     if(!be||!Kor||ac?.state==='running')return;
@@ -54,7 +67,7 @@ export function hang(){
   let leutes=null;
 
   return{
-    elo,
+    elo,hatter,
     get be(){return be},
     get szol(){return ac?.state==='running'},
     figyel(f){figyelok.push(f);f(ac?.state==='running'&&be)},

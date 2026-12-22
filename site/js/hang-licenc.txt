@@ -1,6 +1,9 @@
 A billentyűhangok (hang-minta.js) forrása: Hải Nguyễn, Mechvibes, https://github.com/hainguyents13/mechvibes
 (Cherry MX Red PBT), a clackety npm-csomagon keresztül.
-A felvételeket az eszkoz/hang.py vágta és egyenlítette ki.
+A felvételeket az eszkozok/hang.py vágta és egyenlítette ki.
+
+A háttérhang (este.mp3) forrása: sounds-for-focus npm-csomag (MIT), audio/places/cafe.mp3; az eszkozok/hatter.py vágta.
+A csomag nem nevezi meg a felvétel eredeti készítőjét.
 
 MIT License
 

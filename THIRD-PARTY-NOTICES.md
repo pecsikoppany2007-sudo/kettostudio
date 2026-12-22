@@ -6,5 +6,7 @@
 | Geist betű (`site/fonts/geist.woff2`) | Vercel, basement.studio | OFL 1.1 (`site/fonts/geist-OFL.txt`) |
 | VT323 betű alakjai (`site/js/gepelt.js`) | The VT323 Project Authors | OFL 1.1 (`site/fonts/vt323-OFL.txt`) |
 | Billentyűhang (`site/js/hang-minta.js`) | Hải Nguyễn, Mechvibes | MIT (`site/js/hang-licenc.txt`) |
+| Esti háttérhang (`site/js/este.mp3`) | sounds-for-focus npm-csomag; az eredeti felvétel készítőjét nem nevezi meg | MIT |
+| A Betű videó 2-esei (`site/video/`) | Bodoni Moda, Fraunces, Syne, VT323 szerzői | OFL 1.1 (csak képként) |
 | Lenis (`site/js/lenis.mjs`) | darkroom.engineering | MIT |
 | Fotók (`site/img/`) | Unsplash fotósai | Unsplash License |

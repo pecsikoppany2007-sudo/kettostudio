@@ -15,13 +15,13 @@ Aztán a böngészőben: http://localhost:8200
 - `site/js/nyito.js`: a kezdőkép (WebGL2): billentyűzet, lenyomódó gombok, üveg 2-es, átrepülés a kódba
 - `site/js/felirat.js`, `gepelt.js`: a név terminálbetűkkel gépelődik, majd átfolyik a logóba
 - `site/js/hang.js`, `hang-minta.js`: mechanikus billentyűhang, a fejléc hangszórójával kapcsolható; telefonon az első koppintás indítja (a görgetés nem elég), és az iPhone néma állásában is szól
-- „Részletek.” (`.sor`, `fo.js`): billentyűsor közeli képekből, a figyelt gomb szélesedik ki; képei: `eszkozok/reszletek.py`
-- „Új generáció.”: a felirat a fotóra van festve, `eszkozok/szakasz-kepek.py <mappa> fal`
+- „Precizitás.” (`.sor`, `fo.js`): négy mező, mindig a széles él: Betű (videó, `eszkozok/betu.py`), Szín, Mozgás, Hangulat (képek: `eszkozok/precizitas.py`, esti háttérhang: `eszkozok/hatter.py`)
+- Falfelirat: a fotóra van festve, `eszkozok/szakasz-kepek.py <mappa> fal "első sor|második sor|harmadik sor"`; a szöveg az `index.html`-ben is szerepel (alt és rejtett cím)
 - `site/js/uveg.js`: a menü és a kapcsolat üvegpaneljének fénytörő pereme
 - `site/js/{dombor,domborzat,nevfal}.js`: a háttér króm 2-esei (képletből, minden méretben sima éllel) és a króm névfal (a nyitó billentyűzete tükröződik benne)
 
 ## Később bekerül
-- Díjak: az `index.html` „Részletek.” szakaszának végén egy kész, kikommentelt lista. Csak valódi, megkapott díj írható be.
+- Díjak: az `index.html` „Precizitás.” szakaszának végén egy kész, kikommentelt lista. Csak valódi, megkapott díj írható be.
 - Portrék: az `index.html`-ben a „rólunk” szakasz után, a jelölt helyre.
 - `eszkozok/`: a képek, a hang és a feliratalakok elkészítése (Python)
 

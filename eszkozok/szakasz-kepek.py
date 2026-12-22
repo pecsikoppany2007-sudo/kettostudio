@@ -73,11 +73,11 @@ def kesz(nev,lista,elo=None):
 V=lambda im,x,y,w,a:im.crop((x,y,x+w,y+round(w*a)))
 
 def falra(im,sorok,cx,y,szel,feher):
-    """a felirat festékként ül a falon: a fal fénye, árnyéka és felülete látszik át rajta. y: az első alapvonal, szel: a leghosszabb sor"""
+    """a felirat festékként ül a falon: a fal fénye, árnyéka és felülete látszik át rajta. y: az utolsó alapvonal, szel: a leghosszabb sor"""
     f=ImageFont.truetype(KI+'../fonts/Unique-VF.ttf',400);f.set_variation_by_axes([700])
     em=round(400*szel/max(f.getlength(s) for s in sorok));f=ImageFont.truetype(KI+'../fonts/Unique-VF.ttf',em);f.set_variation_by_axes([700])
     m=Image.new('L',im.size);d=ImageDraw.Draw(m)
-    for i,s in enumerate(sorok):d.text((cx,y+i*em*.94),s,font=f,fill=255,anchor='ms')
+    for i,s in enumerate(sorok):d.text((cx,y-(len(sorok)-1-i)*em*.94),s,font=f,fill=255,anchor='ms')
     x0,y0,x1,y1=[int(v) for v in m.getbbox()];x0-=200;y0-=200;x1+=200;y1+=200;doboz=(x0,y0,x1,y1)
     a=np.asarray(im.crop(doboz)).astype(np.float32)/255;g=a.mean(2)
     b=np.asarray(Image.fromarray((g*255).astype(np.uint8)).resize((g.shape[1]//8,g.shape[0]//8),Image.BOX).filter(ImageFilter.GaussianBlur(14)).resize((g.shape[1],g.shape[0]),Image.BICUBIC)).astype(np.float32)/255
@@ -96,18 +96,18 @@ if MIT=='kepernyo':
     ment(V(kesz('imac',[('imac',0,46,.5,.4,0,0)],lambda i:szurke(i,1)),1100,0,3472,1.075),'m3a',1600,760,84)
     ment(V(kesz('ipad',[('ipad',1,100,.49,.27,.55,0),('ipadtel',1,120,.72,.75,.3,0)],lambda i:szurke(i,.85)),1000,0,3735,1),'kepernyok',1600,760,84)
 
-SZO='Új generáció.'
+SZO=sys.argv[3].split('|') if len(sys.argv)>3 else ['Két srác.','Egy asztal.','Nulla sablon.']   # soronként
 im=kesz('fehera',[('fehera',0,46,.5,.43,0,0)],lambda i:szurke(i,1));W,H=im.size
 def magasit(im,sor,meddig):                                                      # több fal a gép fölé: a legfelső sávot nyújtjuk
     f=im.crop((0,0,W,sor)).resize((W,meddig),Image.BICUBIC);z=np.random.default_rng(2).normal(0,2.2,(meddig,W,1))
     t=Image.new('RGB',(W,H+meddig-sor));t.paste(Image.fromarray(np.clip(np.asarray(f)+z,0,255).astype(np.uint8)),(0,0));t.paste(im.crop((0,sor,W,H)),(0,meddig));return t
-ment(falra(magasit(im,420,820),[SZO],2811,1330,2050,False),'feher',2900,1400,82)
-ment(falra(magasit(im,420,1320),SZO.split(),2811,1120,1360,False).crop((2811-1240,120,2811+1240,120+3944)),'feherall',1500,800,82)
+ment(falra(magasit(im,420,1120),SZO,2811,1585,880,False),'feher',2900,1400,82)
+ment(falra(magasit(im,420,1320),SZO,2811,1800,1100,False).crop((2811-1240,120,2811+1240,120+3944)),'feherall',1500,800,82)
 
 # ívelt képernyő a sötét asztalon: kézzel mért sarkok, a felső és alsó él enyhén ível
 im=szurke(nyit('asztal'),.55).filter(ImageFilter.GaussianBlur(1.6));W,H=im.size   # a sötét fal szemcséje csak a fájlt hizlalná
 x0,x1=2184,3476;yy,xx=np.mgrid[0:H,0:W];u=(xx-x0)/(x1-x0);iv=1-(2*u-1)**2
 m=(u>0)&(u<1)&(yy>1791-4*iv+0*u)&(yy<2334+9*u-14*iv)
 im=kitesz(im,L('asztal'),m,[(x0,1782),(x1,1782),(x1,2346),(x0,2336)],0,izzas=.55)
-ment(falra(im,[SZO],2830,1420,2050,True),'asztal',2800,1400,70)
-ment(falra(im,SZO.split(),2830,940,1300,True).crop((2830-1174,0,2830+1174,H)),'asztalall',1500,800,72)
+ment(falra(im,SZO,2830,1600,880,True),'asztal',2800,1400,70)
+ment(falra(im,SZO,2830,1625,1060,True).crop((2830-1174,0,2830+1174,H)),'asztalall',1500,800,72)
