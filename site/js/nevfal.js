@@ -1,16 +1,26 @@
-/* A névfal: a „kettostudio” dombornyomva a falból, feketén feketében (világosban fehéren fehérben).
+/* A névfal: a „kettostudio” sötét krómból (világosban ezüst); a felületén a műterem fényei és a nyitó billentyűzete tükröződik.
    Egyetlen lámpa világítja: görgetésre végigmegy a néven, az egeret követi. Csak akkor rajzol, ha a fény mozdul. */
 import{domborzat}from'./domborzat.js';
 const VS=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0,1);}`;
 const FS=`#version 300 es
 precision highp float;out vec4 ki;
-uniform sampler2D t;uniform vec2 m,uR,uC,uS;uniform vec3 uL;uniform float T,uA,uD;   // rács, vászon, a felirat közepe és mérete, lámpa, téma, végső fény, a lámpa hatósugara
+uniform sampler2D t,tB;uniform vec2 m,uR,uC,uS;uniform vec3 uL;uniform float T,uA,uD;   // rács, vászon, a felirat közepe és mérete, lámpa, téma, végső fény, a lámpa hatósugara
 vec4 lagy(vec2 u){
   vec2 p=u*m-.5,i=floor(p),f=p-i,g=f*f,c=g*f;
   vec2 w0=(1.-3.*f+3.*g-c)/6.,w1=(4.-6.*g+3.*c)/6.,w3=c/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3;
   vec2 x=(i-.5+w1/a)/m,y=(i+1.5+w3/b)/m;
   return mix(mix(texture(t,vec2(y.x,y.y)),texture(t,vec2(x.x,y.y)),a.x),mix(texture(t,vec2(y.x,x.y)),texture(t,vec2(x.x,x.y)),a.x),a.y);}
+// a sötét műterem, amit a króm tükröz: két álló fényfal, egy sáv fölül, lent pedig a világító billentyűzet
+float sav(float x,float a,float b,float e){return smoothstep(a-e,a+e,x)*(1.-smoothstep(b-e,b+e,x));}
+vec3 korny(vec3 r,float kx,vec2 h){
+  float x=r.x+kx,y=r.y,w=max(.018,fwidth(r.x)*1.1),v=max(.018,fwidth(r.y)*1.1),el=1.-smoothstep(.30,.72,abs(y));
+  float f=.020+.05*smoothstep(-.1,-1.,y);
+  f+=el*(sav(x,-.84,-.46,w)*(.62+.38*smoothstep(-.84,-.46,x))+sav(x,-.36,-.325,w)*.34+sav(x,.60,.70,w)*.62+sav(x,.76,.98,w)*.16);
+  f+=sav(y,-.90,-.56,v)*(.95-.55*abs(r.x))+sav(y,-.46,-.42,v)*.30+sav(y,.50,.58,v)*.34;
+  vec3 k=texture(tB,vec2(.5+r.x*.21+(h.x-.5)*.34+kx*.06,.5+r.y*.36)).rrr;
+  return vec3(.955,.975,1.)*f+k*vec3(.80,.90,1.)*.42*(1.-smoothstep(.1,.5,f));
+}
 float zaj(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y),s=(p-uC)/uS+.5;
@@ -21,17 +31,22 @@ void main(){
   vec2 e=s-normalize(l.xy+1e-3)*min(d/uD,1.)*-.0-l.xy*.05*min(uS.x,uS.y)/uS;           // vetett árnyék a lámpával ellentétes oldalon
   if(all(greaterThan(e,vec2(0)))&&all(lessThan(e,vec2(1))))ar=smoothstep(-.05,.035,texture(t,e).b/min(m.x,m.y));
   float al=smoothstep(-.75,.75,q.b*uS.y/m.y);
-  vec2 n=-q.rg/sqrt(dot(q.rg,q.rg)+2.*max(q.a,0.)+1e-4);n*=.985;float nz=sqrt(max(1.-dot(n,n),.02)),r=1.-nz;
+  vec2 n=-q.rg/sqrt(dot(q.rg,q.rg)+2.*max(q.a,0.)+1e-4);n*=.985*pow(dot(n,n)+1e-5,.22);float nz=sqrt(max(1.-dot(n,n),.02)),r=1.-nz;
   vec3 N=vec3(n,nz),R=vec3(2.*nz*n,2.*nz*nz-1.);
-  float df=max(dot(N,l),0.),sp=max(dot(R,l),0.),fo=pow(r,3.);
+  float sp=max(dot(R,l),0.);
   // a fal
   vec3 fs=vec3(.0353,.0353,.0392),fv=vec3(.957,.957,.949);
   vec3 ws=fs+vec3(.93,.96,1.)*at*.040*(1.-.9*ar*(1.-al));
   vec3 wv=fv*(1.-(.13*ar)*(.35+.65*be)*(1.-al));
-  // a betűk
-  vec3 so=fs*.92+vec3(.93,.96,1.)*(be*(df*df*.16+pow(sp,3.)*.22+pow(sp,14.)*.40+pow(sp,90.)*.60)+fo*(.045+.12*be*smoothstep(-.2,1.,dot(n,l.xy))));
-  float ol=dot(N,normalize(vec3(l.xy*1.25,l.z*.9+.1)));
-  vec3 vi=fv*mix(.93,.795+.235*smoothstep(-.25,.95,ol),.35+.65*be)+vec3(1)*pow(sp,60.)*.10*be;vi=min(vi-fo*.05,1.);
+  // a betűk: sötét króm. A lapjuk kicsit laposabb a csőnél, így a tükörkép élesen a szélekre húzódik.
+  float kx=(p.x-uL.x)/uD*.34;vec3 so=vec3(0);
+  for(int i=0;i<3;i++){float e=(float(i)-1.)*(.012+.05*r);so[i]=korny(vec3(R.x+e,R.y+e*.5,R.z),kx,p/uR)[i];}
+  float per=pow(r,2.2);
+  so=so*(.075+1.02*be)+vec3(.80,.86,1.)*(pow(sp,60.)*.9*be+per*(.05+.10*be));
+  // világosban ezüst: ugyanaz a műterem fehéren, a fények helyén sötét zászlókkal
+  float g=dot(korny(R,kx,p/uR),vec3(.3,.4,.3));
+  vec3 vi=mix(vec3(.985,.985,.98)-r*.30,vec3(.07,.072,.082),smoothstep(.10,.86,g));vi=mix(vi,vi*vi,.35)*vec3(.985,.99,1.);
+  vi=mix(vec3(.86)-r*.22,vi,.30+.70*be)+pow(sp,60.)*.5*be;vi=min(vi,1.);
   vec3 k=mix(mix(wv,vi,al),mix(ws,so,al),T);
   ki=vec4(k+(zaj(p)-.5)/255.,1);
 }`;
@@ -41,6 +56,11 @@ export function nevfal(v,{szo='kettostudio',sotet=true,mozog=true,jel=null}={}){
   gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const U={};for(const n of['m','uR','uC','uS','uL','T','uA','uD'])U[n]=gl.getUniformLocation(p,n);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+  // a nyitó billentyűzete a tükörképhez; a böngésző gyorsítótárából jön
+  gl.uniform1i(gl.getUniformLocation(p,'t'),0);gl.uniform1i(gl.getUniformLocation(p,'tB'),1);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([0]));gl.activeTexture(gl.TEXTURE0);
+  const tukor=async()=>{const i=new Image();i.src='img/billentyuk-0.webp';await i.decode();gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);
+    for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.activeTexture(gl.TEXTURE0);kerd()};
   let W=0,H=0,P=1,d=null,all=null,lat=false,fut=0,utolso=0,ker=false;
   const A={p:0,x:null,y:null,e:0,ec:0,T:sotet?1:0,l:null};
   const forma=async()=>{
@@ -81,7 +101,7 @@ export function nevfal(v,{szo='kettostudio',sotet=true,mozog=true,jel=null}={}){
   new IntersectionObserver(e=>{lat=e[0].isIntersecting;utolso=0;kerd()},{rootMargin:'20%'}).observe(v);
   v.addEventListener('webglcontextlost',e=>{e.preventDefault();d=null;v.classList.remove('kesz')});
   return{
-    elo(){ker=true;hely();return forma()},                                     // előre kiszámoljuk, még mielőtt ideér
+    elo(){ker=true;hely();tukor().catch(()=>{});return forma()},                                     // előre kiszámoljuk, még mielőtt ideér
     halad(p){if(p!==A.p){A.p=p;kerd()}},
     eger(x,y){A.x=x;A.y=y;A.ec=1;kerd()},
     elment(){A.ec=0;kerd()},

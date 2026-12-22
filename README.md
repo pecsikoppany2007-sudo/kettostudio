@@ -14,9 +14,14 @@ Aztán a böngészőben: http://localhost:8200
 - `site/js/fo.js`: ez köti össze a részeket (nyitás, panelek, szakaszok, téma, hang)
 - `site/js/nyito.js`: a kezdőkép (WebGL2): billentyűzet, lenyomódó gombok, üveg 2-es, átrepülés a kódba
 - `site/js/felirat.js`, `gepelt.js`: a név terminálbetűkkel gépelődik, majd átfolyik a logóba
-- `site/js/hang.js`, `hang-minta.js`: mechanikus billentyűhang, a fejléc „hang” szavával kapcsolható
+- `site/js/hang.js`, `hang-minta.js`: mechanikus billentyűhang, a fejléc hangszórójával kapcsolható; telefonon az első koppintás indítja (a görgetés nem elég), és az iPhone néma állásában is szól
+- világító mondatok (`.vilagit`, `fo.js` eleje): görgetésre betűnként gyulladnak fel, mint a billentyűk
 - `site/js/uveg.js`: a menü és a kapcsolat üvegpaneljének fénytörő pereme
-- `site/js/{dombor,domborzat,nevfal}.js`: a háttér domború 2-esei és a névfal
+- `site/js/{dombor,domborzat,nevfal}.js`: a háttér domború 2-esei és a króm névfal (a nyitó billentyűzete tükröződik benne)
+
+## Később bekerül
+- Díjak: az `index.html` „mérce” szakaszának végén egy kész, kikommentelt lista. Csak valódi, megkapott díj írható be.
+- Portrék: a „rólunk” szakaszban jelölt helyre.
 - `eszkozok/`: a képek, a hang és a feliratalakok elkészítése (Python)
 
 ## Élesítés előtt még kell

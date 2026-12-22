@@ -1,18 +1,22 @@
 /* hang: egy valódi mechanikus billentyűzet felvétele, minden betű a saját gombjával szól. Csak arra, amit a látogató csinál.
-   A böngésző az első kattintásig nem enged hangot; addig is minden készen áll, így már az első leütés is szól. */
+   A böngésző az első kattintásig vagy koppintásig nem enged hangot (a görgetés nem számít annak); addig is minden készen áll. */
 const tart=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{}};
 
 export function hang(){
   const Kor=window.AudioContext||window.webkitAudioContext;
-  let ac,fo,puf,HELY,csusz=0,be=tart('hang')!=='ki',utolso=0,szolnak=0,keszul,elozoFel=-1;
+  let ac,fo,puf,HELY,csusz=0,be=tart('hang')!=='ki',utolso=0,szolnak=0,keszul,elozoFel=-1,elhal=0;
+  const figyelok=[],allapot=()=>figyelok.forEach(f=>f(ac?.state==='running'&&be));
   // betűhöz a saját gombja, minden máshoz (gombok, linkek) mindig ugyanaz a betű
   const gomb=k=>{k=k.toLowerCase();if(HELY[k]&&k!=='fel')return HELY[k];let h=7;for(const c of k)h=(h*31+c.charCodeAt(0)*137)%997;return HELY['asdfghjkl'[h%9]]};
 
+  const kor=()=>{if(!ac){ac=new Kor({latencyHint:'interactive'});ac.onstatechange=allapot;fo=ac.createGain();fo.gain.value=be?.95:0;fo.connect(ac.destination)}return ac};
+  // telefonon az iPhone néma kapcsolója a weboldalak hangját is elnémítja, hacsak nem lejátszásként indul
+  const mod=t=>{try{if(navigator.audioSession&&navigator.maxTouchPoints>1)navigator.audioSession.type=t}catch{}};
   // a minta csak akkor töltődik le, amikor az oldal már kész
   const elo=()=>keszul??=(async()=>{
     if(!Kor)return;
     const m=await import('./hang-minta.js');
-    if(!ac){ac=new Kor({latencyHint:'interactive'});fo=ac.createGain();fo.gain.value=be?.95:0;fo.connect(ac.destination)}
+    kor();
     const s=atob(m.MINTA),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
     const uj=await new Promise((r,x)=>ac.decodeAudioData(b.buffer,r,x));
     const d=uj.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<m.KUSZOB)i++;
@@ -21,10 +25,10 @@ export function hang(){
 
   function szol(le,k,ero,x){
     if(!be||!puf||document.hidden)return;
-    if(ac.state!=='running'){if(navigator.userActivation?.hasBeenActive!==false)ac.resume().then(()=>ac.state==='running'&&szol(le,k,ero,x));return}
+    if(ac.state!=='running'){if(navigator.userActivation?.hasBeenActive!==false){const m=performance.now();ac.resume().then(()=>ac.state==='running'&&performance.now()-m<260&&szol(le,k,ero,x)).catch(()=>{})}return}
     const t=ac.currentTime;
     if(szolnak>16||le&&t-utolso<.022)return;
-    if(le)utolso=t;
+    if(le){utolso=t;leutes?.(ero)}
     let h;
     if(le)h=gomb(k);else{let i=Math.floor(Math.random()*HELY.fel.length);if(i===elozoFel)i=(i+1)%HELY.fel.length;elozoFel=i;h=HELY.fel[i]}
     const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
@@ -37,16 +41,31 @@ export function hang(){
     s.start(t,Math.max(0,h[0]+csusz-.002),h[1]+.004);
   }
 
-  const INDIT=['pointerdown','pointerup','touchend','keydown'];
-  const indit=()=>elo().then(()=>ac?.resume()).then(()=>{if(ac?.state==='running')INDIT.forEach(t=>removeEventListener(t,indit,true))});
-  INDIT.forEach(t=>addEventListener(t,indit,{capture:true,passive:true}));
-  document.addEventListener('visibilitychange',()=>{if(ac&&navigator.userActivation?.hasBeenActive!==false)document.hidden?ac.suspend():ac.resume()});
+  // a feloldásnak magában az érintésben kell megtörténnie; a figyelők maradnak, mert hívás vagy zárolás után újra kellhet
+  const indit=()=>{
+    if(!be||!Kor||ac?.state==='running')return;
+    mod('playback');
+    kor().resume().catch(()=>{});
+    const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start();
+    elo();
+  };
+  for(const t of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(t,indit,{capture:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{if(ac&&navigator.userActivation?.hasBeenActive!==false)document.hidden?ac.suspend():be&&ac.resume()});
+  let leutes=null;
 
   return{
     elo,
     get be(){return be},
+    get szol(){return ac?.state==='running'},
+    figyel(f){figyelok.push(f);f(ac?.state==='running'&&be)},
+    leut(f){leutes=f},
     le:(k,ero=1,x=innerWidth/2)=>szol(true,k,ero,x),
     fel:(k,ero=1,x=innerWidth/2)=>szol(false,k,ero,x),
-    valt(){be=!be;tart('hang',be?'be':'ki');if(fo)fo.gain.setTargetAtTime(be?.95:0,ac.currentTime,.02);return be}
+    valt(){
+      be=!be;tart('hang',be?'be':'ki');clearTimeout(elhal);
+      if(be)indit();
+      if(fo)fo.gain.setTargetAtTime(be?.95:0,ac.currentTime,.02);
+      if(!be&&ac)elhal=setTimeout(()=>{if(!be)ac.suspend().then(()=>mod('auto'))},160);                      // kikapcsolva a telefon hangja is felszabadul
+      allapot();return be}
   };
 }

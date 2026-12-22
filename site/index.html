@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>kettostudio, weboldalak kis cégeknek</title>
-<meta name="description" content="Ketten készítünk weboldalt éttermeknek, kávézóknak, borozóknak és üzleteknek.">
+<title>kettostudio, egyedi weboldalak Sopronból</title>
+<meta name="description" content="Kétfős stúdió Sopronban. Olyan weboldalt tervezünk és építünk, amilyen másnak nincs.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#09090a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -21,9 +21,9 @@
   <a class="logo" href="#eleje" data-cel="eleje" aria-label="kettostudio, vissza az elejére"><span aria-hidden="true">kettostudio<i>™</i></span><span aria-hidden="true">2</span></a>
   <button class="kapszula" type="button" aria-expanded="false" aria-controls="kontakt"><span class="valt"><span>kapcsolat</span><span aria-hidden="true">bezárás</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button>
   <div class="jobbra">
-    <button class="hanggomb" type="button" aria-pressed="true"><span>hang</span></button>
+    <button class="hanggomb" type="button" aria-pressed="true" aria-label="hang"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="hm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path fill="#fff" d="M0 0h24v24H0z"/><path class="vonal" stroke="#000" stroke-width="5" d="M4 20 20.5 3.5"/></mask><g mask="url(#hm)"><path class="test" d="M2.6 9.1h3.9L12 4.6v14.8l-5.5-4.5H2.6z"/><path class="hu" d="M15.3 9.1a4.1 4.1 0 0 1 0 5.8"/><path class="hu" d="M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></g><path class="vonal" d="M4 20 20.5 3.5"/></svg></button>
     <button class="valto" type="button" aria-pressed="true" aria-label="sötét mód"><i></i></button>
-    <button class="menugomb" type="button" aria-expanded="false" aria-controls="menu"><span class="valt"><span>menü</span><span aria-hidden="true">bezárás</span></span></button>
+    <button class="menugomb" type="button" aria-expanded="false" aria-controls="menu" aria-label="menü"><i></i><i></i></button>
   </div>
 </header>
 
@@ -34,11 +34,11 @@
   <ul>
     <li><a href="#mit" data-cel="mit">mit csinálunk</a></li>
     <li><a href="#munkak" data-cel="munkak">munkáink</a></li>
+    <li><a href="#rolunk" data-cel="rolunk">rólunk</a></li>
     <li><a href="#menet" data-cel="menet">hogyan dolgozunk</a></li>
     <li><a href="#kontakt" data-kontakt>kapcsolat</a></li>
   </ul>
   <p>Sopron</p>
-  <button class="hanggomb" type="button" aria-pressed="true"><span>hang</span></button>
 </nav>
 
 <section class="lapka uveg" id="kontakt" aria-label="Kapcsolat" inert>
@@ -64,8 +64,8 @@
   <div class="pin">
     <img class="alap" src="img/billentyuk-1.webp" srcset="img/billentyuk-0.webp 2000w, img/billentyuk-1.webp 3840w" sizes="(max-aspect-ratio:95/100) 205vw, max(119.5vw,192.5vh)" width="3840" height="1995" alt="Világító billentyűzet felülről" fetchpriority="high">
     <canvas aria-hidden="true"></canvas>
-    <h1 class="szokoz"><span class="rejt">kettostudio, weboldalak kis cégeknek</span><span class="jel" aria-hidden="true"><i data-b="k">k</i><i data-b="e">e</i><i data-b="t">t</i><i data-b="t">t</i><i data-b="o">o</i><i data-b="s">s</i><i data-b="t">t</i><i data-b="u">u</i><i data-b="d">d</i><i data-b="i">i</i><i data-b="o">o</i><sup>™</sup></span></h1>
-    <p class="nagy kodban"><span>Amit lát, azt <b>megtervezzük</b>.</span><br><span>Amit nem lát, azt <b>megírjuk</b>.</span></p>
+    <h1 class="szokoz"><span class="rejt">kettostudio, egyedi weboldalak Sopronból</span><span class="jel" aria-hidden="true"><i data-b="k">k</i><i data-b="e">e</i><i data-b="t">t</i><i data-b="t">t</i><i data-b="o">o</i><i data-b="s">s</i><i data-b="t">t</i><i data-b="u">u</i><i data-b="d">d</i><i data-b="i">i</i><i data-b="o">o</i><sup>™</sup></span></h1>
+    <p class="nagy kodban vilagit">Olyan oldalt készítünk, <br>amilyen <b>másnak nincs</b></p>
   </div>
 </section>
 
@@ -74,7 +74,6 @@
 
 <section class="mit" id="mit">
   <canvas class="dombor d1" aria-hidden="true"></canvas>
-  <p class="nagy sorok fo">Étterem, kávézó, borozó, üzlet: <br class="nagyon">mindegyiknek <b>saját</b> oldalt tervezünk</p>
   <div class="ketto">
     <div class="keret" data-n="0" aria-hidden="true">
       <img src="img/terv-1.webp" srcset="img/terv-0.webp 760w, img/terv-1.webp 1600w" sizes="42vw" width="1600" height="1600" alt="" loading="lazy" decoding="async">
@@ -83,10 +82,10 @@
       <img src="img/kepernyok-1.webp" srcset="img/kepernyok-0.webp 760w, img/kepernyok-1.webp 1600w" sizes="42vw" width="1600" height="1600" alt="" loading="lazy" decoding="async">
     </div>
     <ol class="lista">
-      <li><figure><img src="img/terv-1.webp" srcset="img/terv-0.webp 760w, img/terv-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Kéz egy weboldal tervét rajzolja" loading="lazy" decoding="async"></figure><h2 class="cim">terv</h2><p>Minden hely más. Sablon nélkül, az Ön helyéből indulva tervezünk.</p></li>
+      <li><figure><img src="img/terv-1.webp" srcset="img/terv-0.webp 760w, img/terv-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Kéz egy weboldal tervét rajzolja" loading="lazy" decoding="async"></figure><h2 class="cim">terv</h2><p>Üres lapról indulunk. A formát az Ön helye és a története adja, ezért nem lesz még egy ugyanilyen oldal.</p></li>
       <li><figure><img src="img/szoveg-1.webp" srcset="img/szoveg-0.webp 760w, img/szoveg-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Nagy fehér betűk szürke felületen" loading="lazy" decoding="async"></figure><h2 class="cim">szöveg</h2><p>A szöveget is mi írjuk, magyarul, németül vagy angolul.</p></li>
-      <li><figure><img src="img/css-1.webp" srcset="img/css-0.webp 760w, img/css-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Kód egy sötét képernyőn, közelről" loading="lazy" decoding="async"></figure><h2 class="cim">kód</h2><p>Saját kóddal építjük, így gyorsan betölt, és görgetés közben sem akad.</p></li>
-      <li><figure><img src="img/kepernyok-1.webp" srcset="img/kepernyok-0.webp 760w, img/kepernyok-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Táblagép és telefon napfényben, mindkettőn ugyanaz az oldal" loading="lazy" decoding="async"></figure><h2 class="cim">képernyők</h2><p>Telefonon, táblagépen és nagy képernyőn is végignézzük, mielőtt kiadjuk.</p></li>
+      <li><figure><img src="img/css-1.webp" srcset="img/css-0.webp 760w, img/css-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Kód egy sötét képernyőn, közelről" loading="lazy" decoding="async"></figure><h2 class="cim">kód</h2><p>Saját kóddal építjük. Ezért fér bele fény, mélység és hang is, és közben a görgetés sem akad.</p></li>
+      <li><figure><img src="img/kepernyok-1.webp" srcset="img/kepernyok-0.webp 760w, img/kepernyok-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Táblagép és telefon napfényben, mindkettőn ugyanaz az oldal" loading="lazy" decoding="async"></figure><h2 class="cim">képernyők</h2><p>A legtöbben telefonról nyitják meg. Ott ugyanazt kapják, mint a nagy képernyőn.</p></li>
     </ol>
   </div>
 </section>
@@ -101,14 +100,39 @@
   </div>
 </section>
 
-<section class="ketten" aria-label="Kik vagyunk">
+<section class="merce" id="merce">
+  <h2 class="nagy vilagit">A legjobb weboldalakat <b>díjazzák.</b> <br>Mi ahhoz a szinthez mérjük a sajátunkat.</h2>
+  <ul class="kulcsok">
+    <li style="--s:40"><b class="szam">40<i>%</i></b><span class="cim">dizájn</span></li>
+    <li style="--s:30"><b class="szam">30<i>%</i></b><span class="cim">használhatóság</span></li>
+    <li style="--s:20"><b class="szam">20<i>%</i></b><span class="cim">kreativitás</span></li>
+    <li style="--s:10"><b class="szam">10<i>%</i></b><span class="cim">tartalom</span></li>
+  </ul>
+  <div class="mellette">
+    <p>Így pontoz az Awwwards, a webdizájn nemzetközi díja. Ezt az oldalt is elküldjük a zsűrinek.</p>
+    <p>Addig is nyisson meg mellé egy másik webstúdiót, és hasonlítsa össze a kettőt.</p>
+  </div>
+  <!-- Díjak: ha megvan az első, a hidden szó törlése és egy sor díjanként. Csak valódi, megkapott díj kerülhet ide.
+  <ul class="dijak"><li><b class="cim">Awwwards, Honorable Mention</b><span>2027</span></li></ul> -->
+</section>
+
+<section class="ketten" id="rolunk" aria-label="Rólunk">
   <div class="pin">
     <div class="ablak">
       <img class="csak-sotet" src="img/asztal-1.webp" srcset="img/asztal-0.webp 1400w, img/asztal-1.webp 2800w" sizes="max(100vw,150svh)" width="2800" height="1867" alt="Íróasztal sötét falnál, a képernyőn a mi oldalunk" loading="lazy" decoding="async">
       <img class="csak-vilagos" src="img/feher-1.webp" srcset="img/feher-0.webp 1400w, img/feher-1.webp 2900w" sizes="max(100vw,150svh)" width="2900" height="2042" alt="Fehér gép fehér állványon, a képernyőn a mi oldalunk" loading="lazy" decoding="async">
     </div>
-    <p class="nagy"><span>A tervet, a szöveget és a kódot is</span> <br><span><b>mi ketten</b> csináljuk</span></p>
+    <h2 class="nagy vilagit"><b>Fiatalok</b> vagyunk. <br>A webbel együtt nőttünk fel.</h2>
   </div>
+</section>
+
+<section class="mi" aria-label="Miben más, ha velünk dolgozik">
+  <!-- Portrék: ha megjönnek a fotók, két <figure class="portre"><img …><figcaption>név</figcaption></figure> ide. -->
+  <dl class="miert">
+    <div><dt class="cim">friss szem</dt><dd>Nap mint nap a világ legjobb oldalait nézzük. Látjuk, mi az, ami most születik, és mi az, ami már öt éve elavult.</dd></div>
+    <div><dt class="cim">új eszközök</dt><dd>A mai technológiával dolgozunk, rövid úton. Az első változat egy héten belül az Ön telefonján van.</dd></div>
+    <div><dt class="cim">két ember</dt><dd>A tervet, a szöveget és a kódot is mi ketten csináljuk. Akivel beszél, az készíti el az oldalát.</dd></div>
+  </dl>
 </section>
 
 <section class="fal" aria-label="A nevünk">
@@ -150,6 +174,7 @@
   <ul>
     <li><a href="#mit" data-cel="mit">mit csinálunk</a></li>
     <li><a href="#munkak" data-cel="munkak">munkáink</a></li>
+    <li><a href="#rolunk" data-cel="rolunk">rólunk</a></li>
     <li><a href="#menet" data-cel="menet">hogyan dolgozunk</a></li>
     <li><a href="#kontakt" data-kontakt>kapcsolat</a></li>
   </ul>

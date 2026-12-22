@@ -190,7 +190,7 @@ export function nyito(v,{forma='Geist',suly=620,sotet=true,mozog=true,szokoz=nul
     fenyek.forEach((x,i)=>{const r=BILL.get(x.k);g.set([(b[0]+r[0]*b[2])*P,(b[1]+r[1]*b[3])*P,(b[0]+r[2]*b[2])*P,(b[1]+r[3]*b[3])*P],i*4);f[i*2]=x.f;f[i*2+1]=x.n});
     gl.uniform4fv(U.uG,g);gl.uniform2fv(U.uF,f);gl.uniform1i(U.uN,fenyek.length);
     gl.uniform1f(U.uT,A.t);gl.uniform1f(U.uZ,z);gl.uniform1f(U.uV,A.v);gl.uniform1f(U.uP,P);
-    const h=Math.min(1,Math.max(0,(p-.5)/.12));gl.uniform1f(U.uH,1-.74*h);
+    const h=Math.min(1,Math.max(0,(p-.35)/.13));gl.uniform1f(U.uH,1-.74*h);
     gl.uniform1f(U.uKs,ks*P);gl.uniform2f(U.uK,(W*(allo?.06:.30)-ks*(allo?.13:.16)-p*W*.05)*P,(H*.5-ks/1.6*.5-p*H*.06)*P);
     gl.drawArrays(gl.TRIANGLES,0,3);
     if(lat&&((mozog&&p<.63)||Math.abs(A.tc-A.t)>.002||Math.abs(A.vc-A.v)>.002))ker();else A.utolso=0;   // a kódban már minden áll, ott nem rajzolunk fölöslegesen
