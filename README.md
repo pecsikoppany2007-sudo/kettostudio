@@ -15,13 +15,14 @@ Aztán a böngészőben: http://localhost:8200
 - `site/js/nyito.js`: a kezdőkép (WebGL2): billentyűzet, lenyomódó gombok, üveg 2-es, átrepülés a kódba
 - `site/js/felirat.js`, `gepelt.js`: a név terminálbetűkkel gépelődik, majd átfolyik a logóba
 - `site/js/hang.js`, `hang-minta.js`: mechanikus billentyűhang, a fejléc hangszórójával kapcsolható; telefonon az első koppintás indítja (a görgetés nem elég), és az iPhone néma állásában is szól
-- világító mondatok (`.vilagit`, `fo.js` eleje): görgetésre betűnként gyulladnak fel, mint a billentyűk
+- „Részletek.” (`.sor`, `fo.js`): billentyűsor közeli képekből, a figyelt gomb szélesedik ki; képei: `eszkozok/reszletek.py`
+- „Új generáció.”: a felirat a fotóra van festve, `eszkozok/szakasz-kepek.py <mappa> fal`
 - `site/js/uveg.js`: a menü és a kapcsolat üvegpaneljének fénytörő pereme
-- `site/js/{dombor,domborzat,nevfal}.js`: a háttér domború 2-esei és a króm névfal (a nyitó billentyűzete tükröződik benne)
+- `site/js/{dombor,domborzat,nevfal}.js`: a háttér króm 2-esei (képletből, minden méretben sima éllel) és a króm névfal (a nyitó billentyűzete tükröződik benne)
 
 ## Később bekerül
-- Díjak: az `index.html` „mérce” szakaszának végén egy kész, kikommentelt lista. Csak valódi, megkapott díj írható be.
-- Portrék: a „rólunk” szakaszban jelölt helyre.
+- Díjak: az `index.html` „Részletek.” szakaszának végén egy kész, kikommentelt lista. Csak valódi, megkapott díj írható be.
+- Portrék: az `index.html`-ben a „rólunk” szakasz után, a jelölt helyre.
 - `eszkozok/`: a képek, a hang és a feliratalakok elkészítése (Python)
 
 ## Élesítés előtt még kell

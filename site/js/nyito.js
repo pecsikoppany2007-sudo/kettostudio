@@ -20,7 +20,7 @@ const FS=`#version 300 es
 precision highp float;
 uniform vec2 uR,uC,uS,uE,uK;            // vászon, a 2-es közepe és mérete, a fény helye, a kód eltolása
 uniform vec4 uB,uG[12];uniform vec2 uF[12];uniform int uN; // billentyűzet helye; élő gombok: hely, fény és lenyomás
-uniform float uT,uZ,uV,uH,uKs,uP;       // téma, nagyítás, a 2-es jelenléte, a kód halványítása, kód mérete, képpontarány
+uniform float uT,uZ,uV,uKs,uP;          // téma, nagyítás, a 2-es jelenléte, kód mérete, képpontarány
 uniform float uL;                       // a billentyűzet alapfénye: nyitáskor nulla, csak a lenyomott gomb látszik
 uniform sampler2D tB,tK,tF;
 out vec4 ki;
@@ -57,9 +57,7 @@ vec3 kod(vec2 p){
   float m=max(c.r,max(c.g,c.b))+min(c.r,min(c.g,c.b));
   vec3 vi=mix(VI,(1.-m+c)*VI,1.);vi=mix(vi,vi*vi*vi,.35);
   vec3 so=SO+c*1.08;
-  // a mondat mögött a kód még jobban visszahúzódik
-  vec2 d=(p/uR-.5)/vec2(min(.9,.30*uR.y/uR.x*1.9),.17);float e=dot(d,d),h=uH*(1.-.8*smoothstep(1.,.3,uH)*exp(-e*e*.6));
-  return mix(mix(VI,vi,h),mix(SO,so,h),uT);
+  return mix(vi,so,uT);
 }
 uniform float uM;                       // a domborzat magassága cellában
 float tav(vec2 s){return texture(tF,s).b*uS.y/uM;}
@@ -124,8 +122,7 @@ export function nyito(v,{forma='Geist',suly=620,sotet=true,mozog=true,szokoz=nul
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,d.S,d.M,0,gl.RGBA,gl.FLOAT,d.T);
     for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
     meret[2]=[d.S,d.M];gl.uniform1f(U.uM,d.M);
-    // a leghosszabb belső pont a talp fölötti szárban: ide repülünk be
-    let l=0;for(let y=d.M*.55|0;y<d.M*.76;y++)for(let x=0;x<d.S*.6;x++){const q=d.T[(y*d.S+x)*4+2];if(q>l){l=q;formaz.q=[x/d.S,y/d.M]}}formaz.l=l/d.M;if(W)hely();
+    formaz.q=[.3464,.7589];formaz.l=.0616;if(W)hely();                          // a cső ott a legvastagabb, ahol a szár a talpba ér: ide repülünk be
   };
   let W=0,H=0,P=1,B=[0,0,1,1];
   const A={t:sotet?1:0,tc:sotet?1:0,p:0,v:0,vc:0,e:[0,0],ec:null,utolso:0,egerAlatt:null,h:1,hd:0,nagy:1};          // h: hol tart a kivilágosodás, 1 = kész
@@ -190,10 +187,9 @@ export function nyito(v,{forma='Geist',suly=620,sotet=true,mozog=true,szokoz=nul
     fenyek.forEach((x,i)=>{const r=BILL.get(x.k);g.set([(b[0]+r[0]*b[2])*P,(b[1]+r[1]*b[3])*P,(b[0]+r[2]*b[2])*P,(b[1]+r[3]*b[3])*P],i*4);f[i*2]=x.f;f[i*2+1]=x.n});
     gl.uniform4fv(U.uG,g);gl.uniform2fv(U.uF,f);gl.uniform1i(U.uN,fenyek.length);
     gl.uniform1f(U.uT,A.t);gl.uniform1f(U.uZ,z);gl.uniform1f(U.uV,A.v);gl.uniform1f(U.uP,P);
-    const h=Math.min(1,Math.max(0,(p-.35)/.13));gl.uniform1f(U.uH,1-.74*h);
     gl.uniform1f(U.uKs,ks*P);gl.uniform2f(U.uK,(W*(allo?.06:.30)-ks*(allo?.13:.16)-p*W*.05)*P,(H*.5-ks/1.6*.5-p*H*.06)*P);
     gl.drawArrays(gl.TRIANGLES,0,3);
-    if(lat&&((mozog&&p<.63)||Math.abs(A.tc-A.t)>.002||Math.abs(A.vc-A.v)>.002))ker();else A.utolso=0;   // a kódban már minden áll, ott nem rajzolunk fölöslegesen
+    if(lat&&((mozog&&p<.58)||Math.abs(A.tc-A.t)>.002||Math.abs(A.vc-A.v)>.002))ker();else A.utolso=0;   // a kódban már minden áll, ott nem rajzolunk fölöslegesen
   };
   const ker=()=>{if(!fut&&lat&&!all)fut=requestAnimationFrame(kep)};                    // utolso=0: újraindulás után nem mérünk
   const sajat={

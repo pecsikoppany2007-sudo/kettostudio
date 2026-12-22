@@ -19,16 +19,22 @@ async function szamol(jel,betu,suly,M,koz,all){
   for(let i=0;i<jel.length;i++)c.fillText(jel[i],h0*.16+bx*k+c.measureText(jel.slice(0,i+1)).width-c.measureText(jel[i]).width+i*koz*400*k,h0*.16+fx*k);
   return felulet(c,S,M);
 }
-/* a 2-es mint egyetlen, végig egyforma vastag, kerek végű üvegcső: fent kör, lent egyenes talp */
+/* a 2-es mint egyetlen, végig egyforma vastag, kerek végű üvegcső: fent kör, lent egyenes talp.
+   Tiszta képlet, nem rajzolt kép: az éle ezért közelről is sima. */
 function csoKettes(M){
-  const v=document.createElement('canvas'),c=v.getContext('2d',{willReadFrequently:true});
-  const w=.60,R=1,al=2.62,ma=R+al+w,k=M*.68/ma,S=Math.ceil((2*R+w)*k+M*.32),bx=-R+.02,by=al;                // sugár, vastagság, a talp mélysége
-  v.width=S;v.height=M;c.translate(M*.16+(R+w/2)*k,M*.16+(R+w/2)*k);c.scale(k,k);
-  // a kör és a szár közös érintője a talp bal végéből
-  const d=Math.hypot(bx,by),b=Math.atan2(by,bx),e=b-Math.acos(R/d);
-  c.lineWidth=w;c.lineCap=c.lineJoin='round';c.strokeStyle='#fff';
-  c.beginPath();c.arc(0,0,R,Math.PI*1.0+.06,Math.PI*2+e);c.lineTo(bx,by);c.lineTo(R,by);c.stroke();
-  return felulet(c,S,M);
+  const k=M*.68/4.22,S=Math.ceil(2.6*k+M*.32),r=.3*k,PI=Math.PI,bx=-.98,by=2.62,e=Math.atan2(by,bx)-Math.acos(1/Math.hypot(bx,by)),a0=PI+.06;
+  const ex=Math.cos(e),ey=Math.sin(e),ax=Math.cos(a0),ay=Math.sin(a0),sl=Math.hypot(ex-bx,ey-by),sx=(ex-bx)/sl,sy=(ey-by)/sl;
+  const vonal=(x,y)=>{                                                      // távolság a cső középvonalától
+    let t=Math.atan2(y,x);if(t<PI*.5+.03)t+=2*PI;
+    const iv=t>a0&&t<2*PI+e?Math.abs(Math.hypot(x,y)-1):Math.min(Math.hypot(x-ax,y-ay),Math.hypot(x-ex,y-ey));
+    const u=x-bx,v=y-by,ta=u*sx+v*sy,h=Math.min(sl,Math.max(0,ta)),g=Math.min(1-bx,Math.max(0,u));
+    const a=Math.min(iv,Math.hypot(u-sx*h,v-sy*h)),b=Math.hypot(u-g,v),z=Math.min(1,Math.max(0,Math.min(ta,u)/.55)),w=.001+.36*z*z*(3-2*z),q=Math.max(w-Math.abs(a-b),0)/w;
+    return Math.min(a,b)-q*q*q*w/6};                                        // a szár és a talp a belső sarokban lágyan összeér
+  const T=new Float32Array(S*M*4),o=.004,n=M*.16/k+1.3;
+  for(let y=0;y<M;y++)for(let x=0;x<S;x++){
+    const p=(x+.5)/k-n,q=(y+.5)/k-n,d=vonal(p,q)*k,m=Math.min(d,r),i=(y*S+x)*4;
+    T[i]=-(vonal(p+o,q)-vonal(p-o,q))/(2*o)*m;T[i+1]=-(vonal(p,q+o)-vonal(p,q-o))/(2*o)*m;T[i+2]=r-d;T[i+3]=Math.max(0,(r*r-d*d)/2)}
+  return{T,S,M};
 }
 async function felulet(c,S,M){
   // a nagy feliratot apró adagokban számoljuk, hogy közben az oldal ne akadjon
