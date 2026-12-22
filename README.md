@@ -1,0 +1,29 @@
+# kettostudio
+
+A kettostudio™ saját oldala. Statikus oldal, fordítás nincs: a `site/` mappa megy ki.
+
+## Megnézés helyben
+```
+python3 -m http.server 8200 --directory site
+```
+Aztán a böngészőben: http://localhost:8200
+
+## Felépítés
+- `site/index.html`: a teljes oldal
+- `site/css/stilus.css`: minden stílus; a színek, a margó és a mozgásgörbék a fájl elején, változókban
+- `site/js/fo.js`: ez köti össze a részeket (nyitás, panelek, szakaszok, téma, hang)
+- `site/js/nyito.js`: a kezdőkép (WebGL2): billentyűzet, lenyomódó gombok, üveg 2-es, átrepülés a kódba
+- `site/js/felirat.js`, `gepelt.js`: a név terminálbetűkkel gépelődik, majd átfolyik a logóba
+- `site/js/hang.js`, `hang-minta.js`: mechanikus billentyűhang, a fejléc „hang” szavával kapcsolható
+- `site/js/uveg.js`: a menü és a kapcsolat üvegpaneljének fénytörő pereme
+- `site/js/{dombor,domborzat,nevfal}.js`: a háttér domború 2-esei és a névfal
+- `eszkozok/`: a képek, a hang és a feliratalakok elkészítése (Python)
+
+## Élesítés előtt még kell
+- valódi elérhetőség (telefon, e-mail) és az űrlap bekötése: most csak jelzi, hogy előnézet
+- impresszum és adatkezelési tájékoztató
+- valódi munkák a mintaképek helyére
+- a `noindex` sor kivétele az `index.html` fejéből, hogy a Google megtalálja
+
+## Licencek
+Lásd `THIRD-PARTY-NOTICES.md`.
