@@ -101,7 +101,7 @@ if MIT=='kepernyo':
     t=kesz('imac',[('imac',0,46,.5,.4,0,0)],lambda i:szurke(i,1));t.save(F+'/kesz-imac.png');ment(V(t,1100,0,3472,1.075),'m3a',1600,760,84)
     ment(V(kesz('ipad',[('ipad',1,100,.49,.27,.55,0),('ipadtel',1,120,.72,.75,.3,0)],lambda i:szurke(i,.85)),1000,0,3735,1),'kepernyok',1600,760,84)
 
-SZO=sys.argv[3].split('|') if len(sys.argv)>3 else ['Két srác.','Egy asztal.','Nulla sablon.']   # soronként
+SZO=sys.argv[3].split('|') if len(sys.argv)>3 else ['Ketten.','Nulláról.','Más szemmel.']   # soronként
 im=kesz('fehera',[('fehera',0,46,.5,.43,0,0)],lambda i:szurke(i,1));W,H=im.size
 def magasit(im,sor,meddig):                                                      # több fal a gép fölé: a legfelső sávot nyújtjuk
     f=im.crop((0,0,W,sor)).resize((W,meddig),Image.BICUBIC);z=np.random.default_rng(2).normal(0,2.2,(meddig,W,1))
