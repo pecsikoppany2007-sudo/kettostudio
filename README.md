@@ -15,7 +15,9 @@ Aztán a böngészőben: http://localhost:8200
 - `site/js/nyito.js`: a kezdőkép (WebGL2): billentyűzet, lenyomódó gombok, üveg 2-es, átrepülés a kódba
 - `site/js/felirat.js`, `gepelt.js`: a név terminálbetűkkel gépelődik, majd átfolyik a logóba
 - `site/js/hang.js`, `hang-minta.js`: mechanikus billentyűhang, a fejléc hangszórójával kapcsolható; telefonon az első koppintás indítja (a görgetés nem elég), és az iPhone néma állásában is szól
-- „Precizitás.” (`.sor`, `fo.js`): négy mező, mindig a széles él: Betű (videó, `eszkozok/betu.py`), Szín, Mozgás, Hangulat (képek: `eszkozok/precizitas.py`, esti háttérhang: `eszkozok/hatter.py`)
+- „Precizitás.” (`.szinpad`, `site/js/minta.js`): egy kitalált vendéglő kis oldala, amelyet a látogató élőben átállít (Betű, Szín, Mozgás, Hangulat). Első látásra egyszer magától végigmegy, az első érintésre megáll. Képek: `eszkozok/precizitas.py`, esti háttérhang: `eszkozok/hatter.py`
+- „Néhány munkánk.” (`.galeria`, `site/js/galeria.js`): lapozható képsor, magától lép, szünet gombbal. Képek: `eszkozok/szakasz-kepek.py <források> galeria`
+- Betűméretek: a `stilus.css` elején a `.t96 .t48 .t28 .t21 .t17` osztályok. Macen és iPhone-on (`html.sf`) a rendszer saját betűje, máshol Inter
 - Falfelirat: a fotóra van festve, `eszkozok/szakasz-kepek.py <mappa> fal "első sor|második sor|harmadik sor"`; a szöveg az `index.html`-ben is szerepel (alt és rejtett cím)
 - `site/js/uveg.js`: a menü és a kapcsolat üvegpaneljének fénytörő pereme
 - `site/js/{dombor,domborzat,nevfal}.js`: a háttér króm 2-esei (képletből, minden méretben sima éllel) és a króm névfal (a nyitó billentyűzete tükröződik benne)

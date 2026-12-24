@@ -5,6 +5,8 @@ import {nevfal} from './nevfal.js';
 import {lencse,perem} from './uveg.js';
 import {hang} from './hang.js';
 import {felirat} from './felirat.js';
+import {galeria} from './galeria.js';
+import {minta} from './minta.js';
 
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const html=document.documentElement,mozog=html.classList.contains('mozog'),sda=html.classList.contains('sda');
@@ -14,35 +16,17 @@ const eltesz=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
 let lenis;
 if(mozog&&finom&&!safari){
-  lenis=new Lenis({lerp:.085,wheelMultiplier:.9});
+  lenis=new Lenis({lerp:.085,wheelMultiplier:.9,virtualScroll:e=>Math.abs(e.deltaX)<=Math.abs(e.deltaY)});   // az oldalirányú húzás a képsoré
   const kor=t=>{lenis.raf(t);requestAnimationFrame(kor)};
   requestAnimationFrame(kor);
 }
 const ugrik=(hova,azonnal=true)=>lenis?lenis.scrollTo(hova,{immediate:azonnal,force:true,duration:1.6}):scrollTo({top:hova,behavior:azonnal||!mozog?'instant':'smooth'});
 
-/* szavakra bontás, a vastag szavak vastagok maradnak */
-function szavak(e){
-  let i=0;
-  const jar=n=>{
-    for(const g of [...n.childNodes]){
-      if(g.nodeType===1){if(g.tagName!=='BR')jar(g);continue}
-      if(g.nodeType!==3||!g.data.trim())continue;
-      const f=document.createDocumentFragment();
-      for(const w of g.data.split(/(\s+)/)){
-        if(!w)continue;
-        if(!w.trim()){f.append(' ');continue}
-        const k=document.createElement('span'),b=document.createElement('span');
-        k.className='so';b.textContent=w;b.style.setProperty('--i',i++);k.append(b);f.append(k);
-      }
-      g.replaceWith(f);
-    }
-  };
-  jar(e);
-}
+/* a szövegek és a nagy felületek egyszer, megérkezéskor világosodnak ki */
 if(mozog){
-  $$('.sorok').forEach(szavak);
-  const io=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('be');io.unobserve(x.target)}}),{rootMargin:'0px 0px -13%'});
-  document.fonts.ready.then(()=>$$('.sorok').forEach(e=>io.observe(e)));
+  $$('.kozep').forEach(k=>$$('.jon',k).forEach((e,i)=>e.style.setProperty('--k',i*.09+'s')));
+  const io=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('be');io.unobserve(x.target)}}),{rootMargin:'0px 0px -12%'});
+  document.fonts.ready.then(()=>$$('.jon').forEach(e=>io.observe(e)));
 }
 
 const sotet=()=>html.dataset.tema==='sotet';
@@ -117,7 +101,7 @@ addEventListener('keydown',e=>{
 /* gombok, linkek és a nagy billentyűk: lenyomva koppan, felengedve visszajön; az űrlapban gépelve halkan minden leütés szól */
 {
   let lent=null;
-  const VAN='button,a,form label,.kepek';
+  const VAN='button,a,form label';
   addEventListener('pointerdown',e=>{if(e.button||e.pointerType!=='mouse')return;const g=e.target.closest?.(VAN);if(g){lent=g;H.le(g.textContent.trim().slice(0,9)||'g',.8,e.clientX)}},{passive:true});
   addEventListener('pointerup',e=>{if(lent)H.fel('g',.7,e.clientX);lent=null},{passive:true});
   addEventListener('click',e=>{if(e.pointerType==='touch'&&e.target.closest?.(VAN)){H.le('g',.8,e.clientX);setTimeout(()=>H.fel('g',.6,e.clientX),90);rezeg()}});
@@ -164,16 +148,12 @@ if(F&&!finom&&mozog){                                                           
   for(const t of['touchend','touchcancel'])fal.addEventListener(t,()=>F.elment(),{passive:true});
 }
 
-/* fejléc: lent üvegcsík, lefelé görgetve a névből 2 lesz */
+/* fejléc: a nyitó után lebegő sáv */
 const fej=$('.fej');
-let y=scrollY,irany=0;
 function fejlec(){
-  const uj=scrollY,d=uj-y,h=sda?nyH*1.02:innerHeight*.8;
-  if(Math.abs(d)>3){irany=d>0?1:-1;y=uj}
-  fej.classList.toggle('lent',uj>h);
-  fej.classList.toggle('tomor',uj>innerHeight*.3&&irany>0);
+  fej.classList.toggle('lent',scrollY>(sda?nyH*1.02:innerHeight*.8));
 }
-addEventListener('scroll',()=>{halad();if(mozog&&allokep.matches)lepes();sorLepes();falon();fejlec();ebred()},{passive:true});
+addEventListener('scroll',()=>{halad();if(mozog&&allokep.matches)lepes();falon();fejlec();ebred()},{passive:true});
 
 /* panelek */
 const menu=$('#menu'),kontakt=$('#kontakt'),mg=$('.menugomb'),kg=$('.kapszula');
@@ -224,7 +204,7 @@ function helye(c){
   const r=c.getBoundingClientRect(),t=r.top+scrollY;
   if(c===ny)return 0;
   if(c.id==='rolunk')return sda?t+(r.height-innerHeight)*.8:t;
-  return(c.id==='mit'?$(allokep.matches?'.keret':'.lista',c):$('.nagy',c)).getBoundingClientRect().top+scrollY-innerHeight*(c.id==='mit'?.13:.2);
+  return $('h2',c).getBoundingClientRect().top+scrollY-Math.max(130,innerHeight*(c.id==='menet'||c.id==='munkak'?.14:.24));
 }
 $$('[data-cel]').forEach(a=>a.addEventListener('click',e=>{
   e.preventDefault();
@@ -236,12 +216,8 @@ $('form',kontakt).addEventListener('submit',e=>{
   $('[role=status]',kontakt).textContent='Ez még előnézet, az üzenet nem megy el.';
 });
 
-/* munkák: egérre vagy koppintásra a másik kép, a keret kerekre simul */
-for(const k of $$('.kepek')){
-  const all=v=>k.dataset.k=v;
-  if(finom){k.addEventListener('pointerenter',()=>all(1));k.addEventListener('pointerleave',()=>all(0))}
-  k.addEventListener('click',e=>{if(!finom||e.detail===0)all(k.dataset.k==='1'?0:1)});
-}
+/* munkák */
+galeria($('.munkak'),{mozog,hang:x=>halk('j',.42,x)});
 
 /* a képernyő közepén lévő sor az aktív */
 const keret=$('.keret');
@@ -267,60 +243,9 @@ function lepes(){
 const allokep=matchMedia('(min-width:761px)');
 if(mozog)new ResizeObserver(()=>{if(allokep.matches)lepMeres()}).observe(document.body);
 if(!mozog||!allokep.matches)kozepen(sorok,i=>{keret.dataset.n=i;halk('asdf'[i],.44)});
-if(!finom&&mozog){kozepen($$('.gombok li'),()=>halk(' ',.5),'-55% 0px -44%');kozepen($$('.kepek'),i=>halk('jkl'[i],.4))}
-/* precizitás: görgetésre sorban szélesednek ki a gombok, egérrel vagy koppintásra az, amelyikre mutatnak; mindig csak a széles él, a többi áll */
-const gomb4=$$('.sor li');
-const [lBetu,lSzin,lMozgas,lHely]=gomb4,szinKep=$$('img',lSzin),proba=$('.proba'),fut4=[false,false,false,false],ora4=[0,0,0,0];
-let szinN=0,sorLat=false;
-function vilag(n){if(n===szinN)return;szinKep.forEach((e,i)=>{e.classList.toggle('alatt',i===szinN);e.classList.toggle('fent',i===n)});szinN=n;lSzin.dataset.n=n}
-if(!sotet())vilag(1);
-const eltolva=[
-  be=>{                                                                    // betű: a króm 2-es betűtípusról betűtípusra folyik; mindig egy kész betűnél áll meg
-    const v=$$('video',lBetu).find(e=>e.classList.contains(sotet()?'csak-sotet':'csak-vilagos'));
-    if(be){$$('video',lBetu).forEach(e=>e!==v&&e.pause());v.onplaying=()=>v.classList.add('fut');v.play().catch(()=>{})}
-    else{const t=v.currentTime%1.7;ora4[0]=setTimeout(()=>v.pause(),v.paused||t<.92?0:(1.78-t)*1000)}
-  },
-  be=>{                                                                    // szín: négy világ egymás után
-    const tovabb=()=>{vilag((szinN+1)%4);ora4[1]=setTimeout(tovabb,2300)};
-    if(be)ora4[1]=setTimeout(tovabb,1300);
-  },
-  be=>{                                                                    // mozgás: a gomb egyszer megmutatja, mit tud, utána a látogatóé
-    if(be&&!proba.dataset.volt){proba.dataset.volt=1;ora4[2]=setTimeout(()=>{proba.setAttribute('aria-pressed',true);ora4[2]=setTimeout(()=>proba.setAttribute('aria-pressed',false),1500)},1150)}
-    else if(!be)proba.setAttribute('aria-pressed',false);
-  },
-  be=>{                                                                    // hangulat: kattan a kapcsoló, elmegy a nap, és halkan megtelik a hely
-    if(be)ora4[3]=setTimeout(()=>{lHely.classList.add('este');const r=lHely.getBoundingClientRect(),x=r.left+r.width/2;if(H.szol){H.le('Enter',.55,x);setTimeout(()=>H.fel('Enter',.4,x),90)}H.hatter(true)},1250);
-    else{lHely.classList.remove('este');H.hatter(false)}
-  }];
-function elet(){
-  if(!mozog)return;
-  gomb4.forEach((e,i)=>{const be=sorLat&&e.classList.contains('akt')&&!document.hidden;if(be!==fut4[i]){fut4[i]=be;clearTimeout(ora4[i]);eltolva[i](be)}});
-}
-new IntersectionObserver(l=>{sorLat=l[0].isIntersecting;elet()},{rootMargin:'-12% 0px'}).observe($('.sor'));
-document.addEventListener('visibilitychange',elet);
-new MutationObserver(()=>{if(fut4[0])eltolva[0](true);if(!fut4[1])vilag(sotet()?0:1)}).observe(html,{attributes:true,attributeFilter:['data-tema']});
-for(const t of['pointerdown','pointerup'])proba.addEventListener(t,e=>{e.stopPropagation();if(finom)H[t==='pointerdown'?'le':'fel'](' ',.95,e.clientX)});
-proba.addEventListener('click',e=>{clearTimeout(ora4[2]);proba.dataset.volt=1;proba.setAttribute('aria-pressed',proba.getAttribute('aria-pressed')!=='true');if(!finom||e.detail===0){const r=proba.getBoundingClientRect(),x=r.left+r.width/2;H.le(' ',.95,x);setTimeout(()=>H.fel(' ',.6,x),110)}});
-let kezben=false,sorHol=[0,2];                                              // telefonon két sor van, mindkettőben egy széles gomb
-if(!allokep.matches)gomb4[2].classList.add('akt');
-function szeles(i,ero=.44){
-  const par=allokep.matches?gomb4:gomb4.slice(i&2,(i&2)+2),e=gomb4[i];
-  if(e.classList.contains('akt'))return;
-  par.forEach(x=>x.classList.toggle('akt',x===e));
-  const r=e.getBoundingClientRect(),x=r.left+r.width/2;
-  halk('bzmh'[i],ero,x);elet();
-}
-function sorLepes(){
-  if(!mozog||kezben)return;
-  const vh=innerHeight,r=gomb4[0].getBoundingClientRect();
-  if(allokep.matches){const q=(vh*.66-r.top)/(r.height+vh*.16);if(q>-.1&&q<1.1){const i=Math.min(3,Math.max(0,Math.floor(q*4)));if(i!==sorHol[0]){sorHol[0]=i;szeles(i)}}}
-  else for(const s of[0,1]){const t=s?gomb4[2].getBoundingClientRect().top:r.top,i=s*2+(t+r.height*.5<vh*.5?1:0);if(i!==sorHol[s]&&t<vh&&t>-r.height){sorHol[s]=i;szeles(i)}}
-}
-if(finom){
-  const s=$('.sor');s.addEventListener('pointerenter',()=>kezben=true);s.addEventListener('pointerleave',()=>kezben=false);
-  gomb4.forEach((e,i)=>{e.addEventListener('pointerenter',()=>szeles(i,.5));e.addEventListener('pointerdown',v=>{e.classList.add('le');H.le('Enter',.85,v.clientX)})});
-  addEventListener('pointerup',v=>{const e=gomb4.find(x=>x.classList.contains('le'));if(e){e.classList.remove('le');H.fel('Enter',.7,v.clientX)}},{passive:true});
-}else gomb4.forEach((e,i)=>e.addEventListener('click',()=>{rezeg();szeles(i,.7)}));
+if(!finom&&mozog){kozepen($$('.gombok li'),()=>halk(' ',.5),'-55% 0px -44%')}
+/* precizitás: a kis oldal, amit a látogató állít át */
+minta($('.szinpad'),{mozog,H,rezeg});
 /* a négy billentyű egyszer sorban lenyomódik, a végén a 2-es marad világos */
 if(finom){
   const li=$$('.gombok li'),vilagit=n=>li.forEach((e,i)=>{e.classList.toggle('akt',i===n);e.classList.toggle('le',i===n)});

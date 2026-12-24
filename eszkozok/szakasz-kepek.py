@@ -1,4 +1,4 @@
-"""A szakaszok képei (Unsplash, ingyenes licenc). Futtatás: python3 szakasz-kepek.py <forrásmappa> [alap|kepernyo|fal]
+"""A szakaszok képei (Unsplash, ingyenes licenc). Futtatás: python3 szakasz-kepek.py <forrásmappa> [alap|kepernyo|galeria|fal]
 alap: vágás, tónus, webp. fal: csak a két íróasztal, a falra festett felirattal. kepernyo: a saját oldalunk képe a fotókon lévő üres képernyőkre (s-*.png a forrásmappában).
 Források (unsplash.com/photos, images.unsplash.com/photo-<azonosító>):
   terv 1698434156098-68e834638679, betu2 1774023446280-c7a4d3901fb3, css 1523437113738-bbd3cc89fb19,
@@ -72,12 +72,12 @@ def kesz(nev,lista,elo=None):
     return im
 V=lambda im,x,y,w,a:im.crop((x,y,x+w,y+round(w*a)))
 
+BETU='/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf'                    # Inter Display, OFL
 def falra(im,sorok,cx,y,szel,feher):
     """a felirat festékként ül a falon: a fal fénye, árnyéka és felülete látszik át rajta. y: az utolsó alapvonal, szel: a leghosszabb sor"""
-    f=ImageFont.truetype(KI+'../fonts/Unique-VF.ttf',400);f.set_variation_by_axes([700])
-    em=round(400*szel/max(f.getlength(s) for s in sorok));f=ImageFont.truetype(KI+'../fonts/Unique-VF.ttf',em);f.set_variation_by_axes([700])
+    f=ImageFont.truetype(BETU,400);em=round(400*szel/max(f.getlength(s) for s in sorok));f=ImageFont.truetype(BETU,em)
     m=Image.new('L',im.size);d=ImageDraw.Draw(m)
-    for i,s in enumerate(sorok):d.text((cx,y-(len(sorok)-1-i)*em*.94),s,font=f,fill=255,anchor='ms')
+    for i,s in enumerate(sorok):d.text((cx,y-(len(sorok)-1-i)*em*1.1),s,font=f,fill=255,anchor='ms')
     x0,y0,x1,y1=[int(v) for v in m.getbbox()];x0-=200;y0-=200;x1+=200;y1+=200;doboz=(x0,y0,x1,y1)
     a=np.asarray(im.crop(doboz)).astype(np.float32)/255;g=a.mean(2)
     b=np.asarray(Image.fromarray((g*255).astype(np.uint8)).resize((g.shape[1]//8,g.shape[0]//8),Image.BOX).filter(ImageFilter.GaussianBlur(14)).resize((g.shape[1],g.shape[0]),Image.BICUBIC)).astype(np.float32)/255
@@ -87,13 +87,18 @@ def falra(im,sorok,cx,y,szel,feher):
     else:p=(.035+.075*b*(1+(t-1)*1.6))[...,None]*np.array([1,1,1.04],np.float32)
     ki=im.copy();ki.paste(Image.fromarray((np.clip(a+(p-a)*k[...,None],0,1)*255+.5).astype(np.uint8)),(x0,y0));print('felirat',em,doboz);return ki
 
+if MIT=='galeria':                                                               # fekvő kártyák, a kepernyo lépés kész képeiből
+    G=lambda im,x,y,w:im.crop((x,y,x+w,y+round(w*.54)));K=lambda n:Image.open(f'{F}/kesz-{n}.png').convert('RGB')
+    ment(G(K('mac'),0,780,5600),'g1a',2600,1300,84);ment(szurke(G(nyit('ezust'),0,300,5600),1,1.),'g1b',2600,1300,70)
+    ment(G(K('tel'),500,100,4600),'g2a',2600,1300,84);ment(szurke(G(nyit('feher'),0,2600,5600),1,1.02),'g2b',2600,1300,78)
+    ment(G(K('imac'),0,560,5600),'g3a',2600,1300,84);ment(szurke(G(nyit('num'),385,3300,3400),1,1.12,1.25),'g3b',2600,1300,66);sys.exit()
 if MIT=='kepernyo':
     mac=kesz('mac',[('mac',1,120,.55,.4,.35,.10)])
     f=mac.crop((0,0,mac.width,260)).resize((mac.width,900),Image.BICUBIC)          # több levegő a gép fölé
     t=Image.new('RGB',(mac.width,mac.height+640));t.paste(f,(0,0));t.paste(mac.crop((0,260,mac.width,mac.height)),(0,900))
-    ment(V(t,690,0,4060,1.075),'m1a',1600,760,84)
-    ment(szurke(V(kesz('tel',[('tel',1,225,.5,.5,0,0)]),1076,0,3472,1.075),0),'m2a',1600,760,84)
-    ment(V(kesz('imac',[('imac',0,46,.5,.4,0,0)],lambda i:szurke(i,1)),1100,0,3472,1.075),'m3a',1600,760,84)
+    ment(V(t,690,0,4060,1.075),'m1a',1600,760,84);t.save(F+'/kesz-mac.png')
+    t=kesz('tel',[('tel',1,225,.5,.5,0,0)]);t.save(F+'/kesz-tel.png');ment(V(t,1076,0,3472,1.075),'m2a',1600,760,84)
+    t=kesz('imac',[('imac',0,46,.5,.4,0,0)],lambda i:szurke(i,1));t.save(F+'/kesz-imac.png');ment(V(t,1100,0,3472,1.075),'m3a',1600,760,84)
     ment(V(kesz('ipad',[('ipad',1,100,.49,.27,.55,0),('ipadtel',1,120,.72,.75,.3,0)],lambda i:szurke(i,.85)),1000,0,3735,1),'kepernyok',1600,760,84)
 
 SZO=sys.argv[3].split('|') if len(sys.argv)>3 else ['Két srác.','Egy asztal.','Nulla sablon.']   # soronként
@@ -101,13 +106,13 @@ im=kesz('fehera',[('fehera',0,46,.5,.43,0,0)],lambda i:szurke(i,1));W,H=im.size
 def magasit(im,sor,meddig):                                                      # több fal a gép fölé: a legfelső sávot nyújtjuk
     f=im.crop((0,0,W,sor)).resize((W,meddig),Image.BICUBIC);z=np.random.default_rng(2).normal(0,2.2,(meddig,W,1))
     t=Image.new('RGB',(W,H+meddig-sor));t.paste(Image.fromarray(np.clip(np.asarray(f)+z,0,255).astype(np.uint8)),(0,0));t.paste(im.crop((0,sor,W,H)),(0,meddig));return t
-ment(falra(magasit(im,420,1120),SZO,2811,1585,880,False),'feher',2900,1400,82)
-ment(falra(magasit(im,420,1320),SZO,2811,1800,1100,False).crop((2811-1240,120,2811+1240,120+3944)),'feherall',1500,800,82)
+ment(falra(magasit(im,420,1120),SZO,2811,1560,1130,False),'feher',2900,1400,82)
+ment(falra(magasit(im,420,1320),SZO,2811,1790,1560,False).crop((2811-1240,120,2811+1240,120+3944)),'feherall',1500,800,82)
 
 # ívelt képernyő a sötét asztalon: kézzel mért sarkok, a felső és alsó él enyhén ível
 im=szurke(nyit('asztal'),.55).filter(ImageFilter.GaussianBlur(1.6));W,H=im.size   # a sötét fal szemcséje csak a fájlt hizlalná
 x0,x1=2184,3476;yy,xx=np.mgrid[0:H,0:W];u=(xx-x0)/(x1-x0);iv=1-(2*u-1)**2
 m=(u>0)&(u<1)&(yy>1791-4*iv+0*u)&(yy<2334+9*u-14*iv)
 im=kitesz(im,L('asztal'),m,[(x0,1782),(x1,1782),(x1,2346),(x0,2336)],0,izzas=.55)
-ment(falra(im,SZO,2830,1600,880,True),'asztal',2800,1400,70)
-ment(falra(im,SZO,2830,1625,1060,True).crop((2830-1174,0,2830+1174,H)),'asztalall',1500,800,72)
+ment(falra(im,SZO,2830,1575,1130,True),'asztal',2800,1400,70)
+ment(falra(im,SZO,2830,1610,1500,True).crop((2830-1174,0,2830+1174,H)),'asztalall',1500,800,72)

@@ -97,7 +97,7 @@ void main(){
   ki=vec4(k,1);
 }`;
 
-export function nyito(v,{forma='Geist',suly=620,sotet=true,mozog=true,szokoz=null,leut=null}={}){
+export function nyito(v,{forma='Unique',suly=700,sotet=true,mozog=true,szokoz=null,leut=null}={}){
   const gl=v.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
   if(!gl)return null;
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
