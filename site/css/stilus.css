@@ -2,8 +2,6 @@
    A logó, a névfal és a nagy név Unique. */
 @font-face{font-family:InterA;src:url(../fonts/inter-1.woff2) format("woff2");font-weight:100 900;size-adjust:96.9%;font-display:swap}
 @font-face{font-family:InterA;src:url(../fonts/inter-2.woff2) format("woff2");font-weight:100 900;size-adjust:96.9%;font-display:swap;unicode-range:U+150-151,U+170-171}
-@font-face{font-family:JBMono;src:url(../fonts/jbmono-1.woff2) format("woff2");font-weight:500;font-display:block}
-@font-face{font-family:JBMono;src:url(../fonts/jbmono-2.woff2) format("woff2");font-weight:500;font-display:block;unicode-range:U+150-151,U+170-171}
 @font-face{font-family:Unique;src:url(../fonts/Unique-VF.ttf) format("truetype");font-weight:100 700;font-display:swap}
 :root{
   --hat:#f4f4f2;--rgb:12,12,14;--tinta:#0c0c0e;--halk:#6e6e73;--lap:255,255,255;--feny:.8;
@@ -54,7 +52,7 @@ img,canvas{display:block;max-width:none}
 .fej{--sav:min(1026px,100vw - 20px);--be:calc((100vw - var(--sav))/2 + 24px - var(--m))}
 .fej::before{content:"";position:absolute;left:calc(50% - var(--sav)/2);width:var(--sav);top:8px;height:62px;border-radius:31px;z-index:-1;background:var(--hat2);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.1),0 10px 40px rgba(0,0,0,.16);opacity:0;scale:1.14 1;transition:opacity .45s,scale .9s var(--ki);pointer-events:none}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.fej::before{background:color-mix(in srgb,var(--hat2) 74%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)}}
-.fej.lent{transform:none}
+.fej.lent{transform:none}.fej.mer,.fej.mer *{transition:none!important}
 .fej.lent::before{opacity:1;scale:1}
 .fej.lent .logo{translate:var(--be) 2px}
 .fej.lent .jobbra{translate:calc(var(--be)*-1)}
@@ -177,7 +175,7 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 .mozog .lapka.nyitva h2,.mozog .lapka.nyitva form>*{opacity:1;translate:none;transition:opacity .7s var(--d),translate 1s var(--ki) var(--d),border-radius .6s var(--ki),background .5s,padding .6s var(--ki),box-shadow .4s,scale .35s var(--ki)}
 .kontakt-van :is(.menugomb,.valto,.hanggomb){opacity:.35;pointer-events:none}
 
-/* nyitó: egyetlen lámpa a sötétben, a név, a mondat, a kód és a kész oldal */
+/* nyitó: egyetlen lámpa a sötétben, a név, a mondat és a kód; a mondatot a görgetés hozza elő (nyito.js) */
 .nyito{position:relative}
 .pin{position:relative;height:100svh;overflow:clip}
 .nyito canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
@@ -185,16 +183,9 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 .mondat{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 var(--m) 3svh;transition:opacity .45s}
 .mondat h1{text-wrap:balance}
 .mondat p{max-width:27em;margin:22px 0 34px;text-wrap:balance}
-.mozog .mondat>*{transition:opacity 1s cubic-bezier(.3,0,.3,1) var(--k,0s),translate 1.3s var(--ki) var(--k,0s)}
-.mozog .mondat p{--k:.12s}
-.mozog .mondat .gomb{--k:.22s;transition:opacity 1s var(--k),translate 1.3s var(--ki) var(--k),border-radius .6s var(--ki),scale .35s var(--ki)}
-.indul .mondat>*{opacity:0;translate:0 26px}
+.mozog:not(.sima) .mondat>*{opacity:0;visibility:hidden}
 .kontakt-van .mondat{opacity:0}
 .indul .fej>*,.repul .fej .logo{opacity:0!important;pointer-events:none}
-/* a kész oldal címe ott van, ahol a böngészőben is lenne */
-.cimsor{position:absolute;left:50%;top:86px;translate:-50% 0;display:flex;align-items:center;gap:10px;height:40px;padding:0 20px;border-radius:20px;background:rgba(18,17,16,.62);color:#f5f5f7;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s,border-radius .6s var(--ki)}
-.cimsor.be{opacity:1;visibility:visible;transition:opacity .5s,border-radius .6s var(--ki)}
-@media(hover:hover){.cimsor:hover{border-radius:5px}}
 .rejt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* a ™ a króm név vállán; a névvel együtt repül a fejlécbe */
 .tm{position:absolute;left:0;top:0;font:560 100px/1 Unique,sans-serif;letter-spacing:0;pointer-events:none;color:var(--tinta);opacity:0;transform-origin:0 0;transition:opacity .28s}

@@ -12,10 +12,8 @@ Aztán a böngészőben: http://localhost:8200
 - `site/index.html`: a teljes oldal
 - `site/css/stilus.css`: minden stílus; a színek, a margó és a mozgásgörbék a fájl elején, változókban
 - `site/js/fo.js`: ez köti össze a részeket (nyitás, panelek, szakaszok, téma, hang)
-- `site/js/nyito.js`: a kezdőkép (WebGL2), egyetlen lámpával: a fény végigmegy a krómból való néven, a név felrepül a fejlécbe, megjelenik a mondat; görgetésre a mondat egy kódsorba kerül, majd a fény a kódot kész weboldallá változtatja
-- `site/js/forras.js`: a kódlap; az oldal saját sorai, köztük két élő szám, ami a fény helyét mutatja
-- `site/img/katlan-{a,b,c,d}.webp`: a katlanborozo.hu nyitóképe négy képernyőarányra (1,55 / 1,2 / 0,72 / 0,43). Másik munkához ugyanilyen négy kép kell, és a cím az `index.html` `.cimsor` linkjében
-- Már nem használt, törölhető fájlok (a billentyűzetes nyitóé): `site/js/{nevfal,felirat,gepelt}.js`, `site/img/billentyuk-1.webp`, `site/img/kod-*.webp`, `site/fonts/vt323-OFL.txt`
+- `site/js/nyito.js`: a kezdőkép (WebGL2), egyetlen lámpával: a fény végigmegy a krómból való néven, és a név ott marad. Görgetésre felmegy a fejlécbe, a helyén megjelenik a mondat, aztán a kamera a mondat pontjába közelít: a pont üvegcseppé nő, és rajta át megnyílik a kód (`site/img/kod-*.webp`)
+- Már nem használt, törölhető fájlok (a billentyűzetes nyitóé): `site/js/{nevfal,felirat,gepelt}.js`, `site/img/billentyuk-1.webp`, `site/fonts/vt323-OFL.txt`
 - `site/js/hang.js`, `hang-minta.js`: mechanikus billentyűhang, a fejléc hangszórójával kapcsolható; telefonon az első koppintás indítja (a görgetés nem elég), és az iPhone néma állásában is szól
 - „Precizitás.” (`.szinpad`, `site/js/minta.js`): egy kitalált vendéglő kis oldala, amelyet a látogató élőben átállít (Betű, Szín, Mozgás, Hangulat). Első látásra egyszer magától végigmegy, az első érintésre megáll. Képek: `eszkozok/precizitas.py`, esti háttérhang: `eszkozok/hatter.py`
 - „Néhány munkánk.” (`.galeria`, `site/js/galeria.js`): lapozható képsor, magától lép, szünet gombbal. Képek: `eszkozok/szakasz-kepek.py <források> galeria`

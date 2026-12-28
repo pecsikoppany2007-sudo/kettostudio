@@ -35,30 +35,26 @@ const H=hang();
 const halk=(k,ero,x=innerWidth/2)=>{H.le(k,ero,x);setTimeout(()=>H.fel(k,ero*.8,x),85)};                    // görgetésre: egy óvatos leütés
 const rezeg=()=>{if(H.be&&!finom)navigator.vibrate?.(7)};
 
-/* nyitó: a fény végigmegy a néven, a név felrepül a fejlécbe, és megjelenik a mondat.
-   Nem zár el semmit: görgetésre, kattintásra vagy billentyűre azonnal a kész oldal jön. */
-const ny=$('.nyito'),SZAKIT=['wheel','touchmove','pointerdown','keydown'],cimsor=$('.cimsor');
+/* nyitó: a fény végigmegy a néven, és a név ott marad; görgetésre felmegy a fejlécbe, jön a mondat, aztán megnyílik a kód.
+   Nem zár el semmit: aki görget, kattint vagy billentyűt nyom, annak a fény gyorsan végigér. */
+const ny=$('.nyito'),SZAKIT=['pointerdown','keydown'];
 let N=null;
-const latszik=()=>{clearTimeout(html.ora);html.classList.remove('indul')},leszall=()=>{html.classList.remove('repul');if(N&&mozog)setTimeout(elore,200)};
-let kesz=false;const elore=()=>{if(kesz)return;kesz=true;N.keszul().catch(x=>{kesz=false;console.warn(x)})};                  // a kód és a kész oldal képe csak a nyitás után készül el
-try{N=nyito($('canvas',ny),{sotet:sotet(),mozog,cim:$('h1',ny),tm:$('.tm',ny),logo:$('.logo'),szoveg:$$('.mondat>:not(h1)',ny),feler:kiirva,leszall,ott:b=>cimsor.classList.toggle('be',b)})}catch(e){console.warn(e)}
+const latszik=()=>{clearTimeout(html.ora);html.classList.remove('indul')},logoban=b=>html.classList.toggle('repul',!b),siess=()=>N.siess();
+const elore=()=>{if(N&&mozog)N.keszul().catch(console.warn)};              // a kód képe csak a fény után töltődik
+function kiirva(){SZAKIT.forEach(t=>removeEventListener(t,siess));latszik();setTimeout(elore,150)}
+try{N=nyito($('canvas',ny),{sotet:sotet(),mozog,lagy:lenis?0:70,cim:$('h1',ny),tm:$('.tm',ny),logo:$('.logo'),szoveg:$$('.mondat>:not(h1)',ny),kiirva,logoban})}catch(e){console.warn(e)}
 html.classList.toggle('sima',!N||!mozog);                                  // WebGL vagy mozgás nélkül csak a mondat van, görgethető jelenet nincs
-function kiirva(e){
-  SZAKIT.forEach(t=>removeEventListener(t,kiirva));
-  latszik();if(e)N.zar();
-}
-if(N){
-  if(html.classList.contains('indul')&&scrollY<60){
-    clearTimeout(html.ora);
-    SZAKIT.forEach(t=>addEventListener(t,kiirva,{passive:true}));
-    (async()=>{
-      if(document.hidden)await new Promise(r=>document.addEventListener('visibilitychange',r,{once:true}));      // háttérben nyílt lapon megvárja, hogy lássák
-      await N.indit();
-    })().catch(e=>{console.warn(e);kiirva(true)});
-  }else{N.zar();kiirva()}
-}else{latszik();leszall()}
+if(N&&mozog){
+  const jelenet=html.classList.contains('indul')&&scrollY<60;
+  clearTimeout(html.ora);
+  if(jelenet)SZAKIT.forEach(t=>addEventListener(t,siess,{passive:true}));else{kiirva();logoban(true)}
+  (async()=>{
+    if(jelenet&&document.hidden)await new Promise(r=>document.addEventListener('visibilitychange',r,{once:true}));      // háttérben nyílt lapon megvárja, hogy lássák
+    await N.indit(jelenet);
+  })().catch(e=>{console.warn(e);kiirva();logoban(true)});
+}else{latszik();logoban(true)}
 let nyH=1;
-const halad=()=>{if(N&&mozog)N.halad(Math.min(1,Math.max(0,scrollY/nyH)))};
+const halad=()=>{if(N&&mozog){const g=Math.min(1,Math.max(0,scrollY/nyH));if(g>0)elore();N.halad(g)}};
 if(N&&mozog){
   ny.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')N.eger(e.clientX,e.clientY)},{passive:true});
   ny.addEventListener('pointerleave',()=>N.elment());
@@ -105,14 +101,14 @@ async function tema(){
   html.style.setProperty('--vx',r.left+r.width/2+'px');html.style.setProperty('--vy',r.top+r.height/2+'px');
   const valt=async()=>{html.dataset.tema=uj;temaKi();N?.tema(uj==='sotet');await domborok()};
   eltesz('tema',uj);
-  if(document.startViewTransition&&mozog)document.startViewTransition(valt);else valt();
+  if(document.startViewTransition&&mozog)document.startViewTransition(valt).ready.catch(()=>{});else valt();
 }
 vg.addEventListener('click',tema);temaKi();
 
 /* fejléc: a nyitó után lebegő sáv */
 const fej=$('.fej');
 function fejlec(){
-  fej.classList.toggle('lent',scrollY>(html.classList.contains('sima')?innerHeight*.8:nyH*.1));
+  fej.classList.toggle('lent',scrollY>(html.classList.contains('sima')?innerHeight*.8:nyH*1.02));
 }
 addEventListener('scroll',()=>{halad();if(mozog&&allokep.matches)lepes();fejlec();ebred()},{passive:true});
 
