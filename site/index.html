@@ -9,9 +9,8 @@
 <meta name="theme-color" content="#09090a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/Unique-VF.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" as="image" href="img/billentyuk-1.webp" imagesrcset="img/billentyuk-0.webp 2000w, img/billentyuk-1.webp 3840w" imagesizes="(max-aspect-ratio:95/100) 205vw, max(119.5vw,192.5vh)" fetchpriority="high">
 <link rel="stylesheet" href="css/stilus.css">
-<script>(function(h){if(/^(Mac|iP)/.test(navigator.platform))h.classList.add('sf');try{var t=localStorage.getItem('tema');if(t)h.dataset.tema=t}catch(e){}var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r)h.classList.add('mozog');if(!r&&!location.hash){h.classList.add('indul');h.ora=setTimeout(function(){h.classList.remove('indul')},7000)}if(!r&&CSS.supports('animation-timeline: view()')&&CSS.supports('animation-range: contain 0% contain 10%'))h.classList.add('sda')})(document.documentElement)</script>
+<script>(function(h){if(/^(Mac|iP)/.test(navigator.platform))h.classList.add('sf');try{var t=localStorage.getItem('tema');if(t)h.dataset.tema=t}catch(e){}var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r)h.classList.add('mozog');if(!r&&!location.hash){h.classList.add('indul','repul');h.ora=setTimeout(function(){h.classList.remove('indul','repul')},7000)}if(!r&&CSS.supports('animation-timeline: view()')&&CSS.supports('animation-range: contain 0% contain 10%'))h.classList.add('sda')})(document.documentElement)</script>
 </head>
 <body>
 <a class="ugro" href="#tartalom">Ugrás a tartalomra</a>
@@ -60,9 +59,14 @@
 <main id="tartalom">
 <section class="nyito" id="eleje">
   <div class="pin">
-    <img class="alap" src="img/billentyuk-1.webp" srcset="img/billentyuk-0.webp 2000w, img/billentyuk-1.webp 3840w" sizes="(max-aspect-ratio:95/100) 205vw, max(119.5vw,192.5vh)" width="3840" height="1995" alt="Világító billentyűzet felülről" fetchpriority="high">
-    <canvas aria-hidden="true"></canvas>
-    <h1 class="szokoz"><span class="rejt">kettostudio, egyedi weboldalak Sopronból</span><span class="jel" aria-hidden="true"><i data-b="k">k</i><i data-b="e">e</i><i data-b="t">t</i><i data-b="t">t</i><i data-b="o">o</i><i data-b="s">s</i><i data-b="t">t</i><i data-b="u">u</i><i data-b="d">d</i><i data-b="i">i</i><i data-b="o">o</i><sup>™</sup></span></h1>
+    <canvas class="feny" aria-hidden="true"></canvas>
+    <span class="tm" aria-hidden="true">™</span>
+    <div class="mondat">
+      <h1 class="t96">Ilyen is lehet egy weboldal.</h1>
+      <p class="t21 halk">Ketten fejlesztjük mindegyiket, <b>nulláról, új módszerekkel és új technológiával.</b></p>
+      <a class="gomb" href="#munkak" data-cel="munkak"><span class="valt"><span>munkáink</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></a>
+    </div>
+    <a class="cimsor" href="https://katlanborozo.hu" target="_blank" rel="noopener">katlanborozo.hu<span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
@@ -72,8 +76,7 @@
 <section class="mit" id="mit">
   <canvas class="dombor d1" aria-hidden="true"></canvas>
   <header class="kozep">
-    <p class="t21 halk jon">Mit csinálunk</p>
-    <h2 class="t96 jon">Weboldalt.</h2>
+    <h2 class="t96 jon">Ezt csináljuk.</h2>
     <p class="t21 halk jon"><b>Megtervezzük, megírjuk és felépítjük.</b> Az elejétől a végéig ketten csináljuk, így mindig azzal beszél, <b>aki dolgozik rajta.</b></p>
   </header>
   <div class="ketto">
@@ -137,14 +140,6 @@
 </section>
 
 <!-- Portrék: ha megjönnek a fotók, a két arc ide kerül. -->
-
-<section class="fal" aria-label="A nevünk">
-  <div class="pin">
-    <canvas role="img" aria-label="kettostudio"></canvas>
-    <span class="tm" aria-hidden="true">™</span>
-    <p aria-hidden="true">kettostudio</p>
-  </div>
-</section>
 
 <section class="targyak" aria-label="A nevünk tárgyakon">
   <figure class="cimke"><img src="img/cimke-1.webp" srcset="img/cimke-0.webp 1000w, img/cimke-1.webp 2300w" sizes="(max-width:760px) 100vw, 58vw" width="2300" height="1533" alt="Fehér ruhacímke szürke vásznon, rajta kettostudio" loading="lazy" decoding="async"></figure>

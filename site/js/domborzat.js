@@ -38,7 +38,7 @@ function csoKettes(M){
 }
 async function felulet(c,S,M){
   // a nagy feliratot apró adagokban számoljuk, hogy közben az oldal ne akadjon
-  let ora=performance.now();const levego=()=>S*M>3e5&&performance.now()-ora>7?new Promise(r=>setTimeout(r)).then(()=>{ora=performance.now()}):null;
+  let ora=performance.now();const levego=()=>S*M>3e5&&performance.now()-ora>30?new Promise(r=>setTimeout(r)).then(()=>{ora=performance.now()}):null;
   const kep=c.getImageData(0,0,S,M).data,N=S*M,f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=kep[i*4+3]/255;
   // távolság a körvonaltól (Felzenszwalb–Huttenlocher), a peremképpontok lefedettségéből törtképpontosan
   const V=1e9,L=Math.max(S,M),h=new Float64Array(L),hv=new Int32Array(L),hz=new Float64Array(L+1);
@@ -49,9 +49,15 @@ async function felulet(c,S,M){
   const ki=new Float64Array(N),be=new Float64Array(N);
   for(let i=0;i<N;i++){const a=f[i];ki[i]=a>=1?0:a<=0?V:Math.max(0,.5-a)**2;be[i]=a>=1?V:a<=0?0:Math.max(0,a-.5)**2}
   await edt(ki);await edt(be);
-  // felület: túlrelaxált Gauss–Seidel
-  const u=new Float32Array(N),B=[];for(let y=1;y<M-1;y++)for(let x=1;x<S-1;x++){const i=y*S+x;if(f[i]>.5)B.push(i)}
-  const w=1.93;for(let n=0;n<190;n++){for(let j=0,l=B.length;j<l;j++){const i=B[j];u[i]+=w*((u[i-1]+u[i+1]+u[i-S]+u[i+S]+1)*.25-u[i])}await levego()}
+  // felület: túlrelaxált Gauss–Seidel, durva rácson kezdve; a finomabb rács a durva megoldásból indul, így negyedannyi kör elég
+  const racs=[[f,S,M]];while(racs.length<3){const[g,a,b]=racs.at(-1),A=a>>1,D=b>>1,h=new Float32Array(A*D);for(let y=0;y<D;y++)for(let x=0;x<A;x++){const i=2*y*a+2*x;h[y*A+x]=(g[i]+g[i+1]+g[i+a]+g[i+a+1])*.25}racs.push([h,A,D])}
+  let u,B,elozo;
+  for(const[k,w]of[[150,1.88],[34,1.8],[26,1.7]]){
+    const[g,a,b]=racs.pop();u=new Float32Array(a*b);B=[];for(let y=1;y<b-1;y++)for(let x=1;x<a-1;x++){const i=y*a+x;if(g[i]>.5)B.push(i)}
+    if(elozo){const[e,ea,eb]=elozo;for(const i of B){const x=Math.max(0,(i%a-.5)/2),y=Math.max(0,((i/a|0)-.5)/2),x0=Math.min(ea-2,x|0),y0=Math.min(eb-2,y|0),p=x-x0,q=y-y0,j=y0*ea+x0;u[i]=4*((e[j]*(1-p)+e[j+1]*p)*(1-q)+(e[j+ea]*(1-p)+e[j+ea+1]*p)*q)}}
+    for(let n=0;n<k;n++){for(let j=0,l=B.length;j<l;j++){const i=B[j];u[i]+=w*((u[i-1]+u[i+1]+u[i-a]+u[i+a]+1)*.25-u[i])}await levego()}
+    elozo=[u,a,b];
+  }
   const T=new Float32Array(N*4),van=new Uint8Array(N);
   for(const i of B){T[i*4]=(u[i+1]-u[i-1])*.5;T[i*4+1]=(u[i+S]-u[i-S])*.5;T[i*4+3]=u[i];van[i]=1}
   let hatar=B;for(let r=0;r<4;r++){const uj=[];for(const i of hatar)for(const d of[1,-1,S,-S]){const q=i+d;if(q<S+1||q>=N-S-1||van[q])continue;

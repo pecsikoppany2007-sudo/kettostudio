@@ -1,223 +1,231 @@
+/* A nyitó, egyetlen lámpával. Sötétben végigmegy a krómból való néven, a név felrepül a fejlécbe, a fény ott marad a mondat mögött.
+   Görgetésre a mondat hátrébb lép, és kiderül, hogy egy kódsorban áll; aztán ugyanaz a fény végigmegy a kódon, és ahol elhaladt, ott kész weboldal van.
+   Egyetlen négyszög, egyetlen árnyaló; csak akkor rajzol, amikor látszik. */
 import{domborzat}from'./domborzat.js';
-
-/* A nyitó: sötétben fekvő billentyűzet, fölötte egy üveg 2-es, amin át a kód látszik.
-   Egyetlen négyszög, egyetlen árnyaló. Csak akkor rajzol, amikor a képernyőn van. */
-
-// a kép billentyűi a kép szélességének és magasságának arányában (938 x 487 egységen mérve)
-const M=(x0,x1,y0,y1)=>[x0/938,y0/487,x1/938,y1/487];
-const sor=(b,y0,y1,x,l=84.4,w=72.5)=>b.map((k,i)=>[k,M(x+i*l,x+i*l+w,y0,y1)]);
-const BILL=new Map([
-  ...sor([...'1234567890'],65,133.5,66),
-  ...sor([...'QWERTZUIOP'],146,215,107),
-  ...sor([...'ASDFGHJKLÖ'],227,296.5,127.6),
-  ...sor(['<',...'YXCVBNM',',','.'],308,377.5,85.6),
-  [' ',M(338,752,389.5,470.5)],
-]);
-
+import{kodlap}from'./forras.js';
 const VS=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0,1);}`;
 const FS=`#version 300 es
-precision highp float;
-uniform vec2 uR,uC,uS,uE,uK;            // vászon, a 2-es közepe és mérete, a fény helye, a kód eltolása
-uniform vec4 uB,uG[12];uniform vec2 uF[12];uniform int uN; // billentyűzet helye; élő gombok: hely, fény és lenyomás
-uniform float uT,uZ,uV,uKs,uP;          // téma, nagyítás, a 2-es jelenléte, kód mérete, képpontarány
-uniform float uL;                       // a billentyűzet alapfénye: nyitáskor nulla, csak a lenyomott gomb látszik
-uniform sampler2D tB,tK,tF;
-out vec4 ki;
-const vec3 SO=vec3(.035,.035,.039),VI=vec3(.957,.957,.949);
-float kerek(vec2 p,vec4 g,float r){vec2 c=(g.xy+g.zw)*.5,h=(g.zw-g.xy)*.5-r;vec2 q=abs(p-c)-h;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-vec3 bill(vec2 p){
-  // a lenyomott gomb lesüllyed: a lapja kisebb lesz, a rése kinyílik, és onnan feljön a fény
-  float res=uB.z*.0064,g=0.,b=0.,le=0.,sz=0.;vec2 el=vec2(0);
-  for(int i=0;i<uN;i++){
-    vec4 G=uG[i];vec2 F=uF[i],c=(G.xy+G.zw)*.5;float s=kerek(p,G,uB.z*.0088);
-    if(s>uB.z*.13)continue;
-    sz+=F.x*exp(-max(s,0.)/(uB.z*.026));                         // egy leheletnyi fény a szomszéd gombokon
-    float be=smoothstep(uB.z*.006,-uB.z*.002,s),k=smoothstep(res*1.7,-res*.4,s);
-    vec2 h=(G.zw-G.xy)*.5;el+=((p-c)/h*min(h.x,h.y)*.085-vec2(0,h.y*.05))*F.y*k;
-    g=max(g,F.x*be);
-    b+=F.x*exp(-max(s,0.)/(uB.z*.013))*.62;
-    float t=s+F.y*uB.z*.0036;                                   // a süllyedt lap pereme
-    le=max(le,F.y*be);
-    b+=F.y*(exp(-t*t/(res*res*.30))*2.1)*(.55+.45*smoothstep(G.y,G.w,p.y));
-  }
-  vec2 u=(p+el-uB.xy)/uB.zw;
-  float a=0.;
-  if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)a=texture(tB,u).r*smoothstep(.0,.16,u.y);
-  float d=length(p-uE)/(uP*340.);
-  float f=exp(-d*d*1.5);
-  float e=(a*(.27+.95*f)+f*.015)*uL*(1.-.10*le)+a*1.35*g+(b*.058+g*.055*(1.-.5*le))*mix(.55,1.,uL)+a*sz*.13*(1.-uL);
-  vec3 so=SO+e*vec3(.93,.965,1.);
-  vec3 vi=VI-e*vec3(.80,.79,.77);
-  return mix(vi,so,uT);
+precision highp float;out vec4 ki;
+uniform sampler2D t,tB,tK,tI;
+uniform vec2 m,uR,uC,uS;uniform vec3 uL;uniform float T,uA,uD;            // rács, vászon, a név közepe és mérete, lámpa, téma, végső fény, a lámpa hatósugara
+uniform float uN,uF,uG;                                                   // a név jelenléte, mennyire simult ki a króm, a falon ülő fény
+uniform vec2 uM,uKm,uY;uniform float uKz,uKa,uKb,uV;                      // a mondat közepe, a kódlap mérete, a dőlés szinusza és koszinusza; nagyítás, jelenlét, életlenség, nézőtávolság
+uniform vec4 uI;uniform float uX,uW;                                      // a kész oldal helye; a fény éle és szélessége
+const vec3 SO=vec3(.0353,.0353,.0392),VI=vec3(.957,.957,.949);
+vec4 lagy(vec2 u){
+  vec2 p=u*m-.5,i=floor(p),f=p-i,g=f*f,c=g*f;
+  vec2 w0=(1.-3.*f+3.*g-c)/6.,w1=(4.-6.*g+3.*c)/6.,w3=c/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3;
+  vec2 x=(i-.5+w1/a)/m,y=(i+1.5+w3/b)/m;
+  return mix(mix(texture(t,vec2(y.x,y.y)),texture(t,vec2(x.x,y.y)),a.x),mix(texture(t,vec2(y.x,x.y)),texture(t,vec2(x.x,x.y)),a.x),a.y);}
+// a sötét műterem, amit a króm tükröz: két álló fényfal, egy sáv fölül, lent pedig egy világító billentyűzet
+float sav(float x,float a,float b,float e){return smoothstep(a-e,a+e,x)*(1.-smoothstep(b-e,b+e,x));}
+vec3 korny(vec3 r,float kx,vec2 h){
+  float x=r.x+kx,y=r.y,w=max(.018,fwidth(r.x)*1.1),v=max(.018,fwidth(r.y)*1.1),el=1.-smoothstep(.30,.72,abs(y));
+  float f=.020+.05*smoothstep(-.1,-1.,y);
+  f+=el*(sav(x,-.84,-.46,w)*(.62+.38*smoothstep(-.84,-.46,x))+sav(x,-.36,-.325,w)*.34+sav(x,.60,.70,w)*.62+sav(x,.76,.98,w)*.16);
+  f+=sav(y,-.90,-.56,v)*(.95-.55*abs(r.x))+sav(y,-.46,-.42,v)*.30+sav(y,.50,.58,v)*.34;
+  vec3 k=texture(tB,vec2(.5+r.x*.21+(h.x-.5)*.34+kx*.06,.5+r.y*.36)).rrr;
+  return vec3(.955,.975,1.)*f+k*vec3(.80,.90,1.)*.42*(1.-smoothstep(.1,.5,f));
 }
-vec3 kod(vec2 p){
-  vec2 u=(p-uK)/uKs;u.y*=1.6;
-  vec3 c=texture(tK,clamp(u,.001,.999)).rgb;
-  float m=max(c.r,max(c.g,c.b))+min(c.r,min(c.g,c.b));
-  vec3 vi=mix(VI,(1.-m+c)*VI,1.);vi=mix(vi,vi*vi*vi,.35);
-  vec3 so=SO+c*1.08;
-  return mix(vi,so,uT);
+float zaj(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec3 nev(vec3 k,vec2 p){
+  vec2 s=(p-uC)/uS+.5;vec3 l=vec3(uL.xy-p,uL.z);float d=length(l.xy);l=normalize(l);
+  float at=exp(-d*d/(uD*uD)),be=max(at,uA);
+  vec4 q=vec4(0,0,-1e3,0);float ar=0.;
+  if(all(greaterThan(s,vec2(0)))&&all(lessThan(s,vec2(1))))q=lagy(s);
+  vec2 e=s-l.xy*.05*min(uS.x,uS.y)/uS;                                    // vetett árnyék a lámpával ellentétes oldalon
+  if(all(greaterThan(e,vec2(0)))&&all(lessThan(e,vec2(1))))ar=smoothstep(-.05,.035,texture(t,e).b/min(m.x,m.y))*(1.-uF);
+  float al=smoothstep(-.75,.75,q.b*uS.y/m.y);
+  vec2 n=-q.rg/sqrt(dot(q.rg,q.rg)+2.*max(q.a,0.)+1e-4);n*=.985*pow(dot(n,n)+1e-5,.22);float nz=sqrt(max(1.-dot(n,n),.02)),r=1.-nz;
+  vec3 R=vec3(2.*nz*n,2.*nz*nz-1.);
+  float csillan=pow(max(dot(R,l),0.),60.);
+  vec3 ws=k-vec3(.93,.96,1.)*at*.036*ar*(1.-al);
+  vec3 wv=k*(1.-(.13*ar)*(.35+.65*be)*(1.-al));
+  // a betűk: sötét króm. A lapjuk kicsit laposabb a csőnél, így a tükörkép élesen a szélekre húzódik.
+  float kx=(p.x-uL.x)/uD*.34;vec3 so=vec3(0);
+  for(int i=0;i<3;i++){float e=(float(i)-1.)*(.012+.05*r);so[i]=korny(vec3(R.x+e,R.y+e*.5,R.z),kx,p/uR)[i];}
+  float per=pow(r,2.2);
+  so=so*(.075+1.02*be)+vec3(.80,.86,1.)*(csillan*.9*be+per*(.05+.10*be));
+  // világosban ezüst: ugyanaz a műterem fehéren, a fények helyén sötét zászlókkal
+  float g=dot(korny(R,kx,p/uR),vec3(.3,.4,.3));
+  vec3 vi=mix(vec3(.985,.985,.98)-r*.30,vec3(.07,.072,.082),smoothstep(.10,.86,g));vi=mix(vi,vi*vi,.35)*vec3(.985,.99,1.);
+  vi=mix(vec3(.86)-r*.22,vi,.30+.70*be)+csillan*.5*be;vi=min(vi,1.);
+  // útban a fejléc felé kisimul: mire odaér, a logó sima színe marad
+  so=mix(so,vec3(.961,.961,.969),uF);vi=mix(vi,vec3(.047,.047,.055),uF);
+  return mix(k,mix(mix(wv,vi,al),mix(ws,so,al),T),uN);
 }
-uniform float uM;                       // a domborzat magassága cellában
-float tav(vec2 s){return texture(tF,s).b*uS.y/uM;}
+// a kódlap: egy megdöntött sík; ami messzebb van a mondattól, az életlenebb
+vec3 kod(vec2 p,out float mely){
+  vec2 q=p-uM;float X=q.x*uV/(uV*uY.y-q.x*uY.x),z=X*uY.x;mely=z/uV;
+  vec2 u=vec2(X,q.y*(uV+z)/uV)/(uKz*uKm)+.5;
+  float r=(uKb+abs(z)*.012+max(abs(q.y)/uR.y-.30,0.)*uR.y*.010)/uKz;
+  if(r<.7)return texture(tK,u).rgb;
+  vec3 c=vec3(0);float L=log2(max(r*.5,1.));
+  for(int i=0;i<12;i++){float a=float(i)*2.39996,h=sqrt((float(i)+.5)/12.)*r;c+=textureLod(tK,u+vec2(cos(a),sin(a))*h/uKm,L).rgb;}
+  return c/12.;
+}
 void main(){
-  vec2 p=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);
-  vec2 s=(p-uC)/uS+.5;
-  vec3 k=bill(p);
-  float b=-1e4;vec4 t=vec4(0);
-  bool be=all(greaterThan(s,vec2(0)))&&all(lessThan(s,vec2(1)));
-  if(be){t=texture(tF,s);b=t.b*uS.y/uM;}
-  // árnyék a billentyűkön
-  vec2 a=(p-uC-vec2(uS.y*.018,uS.y*.05))/uS+.5;
-  if(all(greaterThan(a,vec2(0)))&&all(lessThan(a,vec2(1)))){float q=tav(a);k=mix(k,k*mix(.80,.35,uT),smoothstep(-.055,.04,q/uS.y)*uV*(1.-uZ));}
-  float al=smoothstep(-.8,.8,b)*uV;
-  if(al>0.){
-    float hh=2.*max(t.a,0.);vec2 n=-t.rg/sqrt(dot(t.rg,t.rg)+hh+1e-4);float n2=min(dot(n,n),.99),nz=sqrt(1.-n2),r=1.-nz;
-    float m=uS.y*(.10*(1.-uZ)+.012*uZ);
-    vec2 o=-n*(.12+1.7*r)*min(m,uP*120.);
-    vec3 c=vec3(0),w=vec3(0);
-    for(int i=0;i<6;i++){float x=float(i)/5.;vec3 q=vec3(max(0.,1.-x*2.2),max(0.,1.-abs(x-.5)*2.4),max(0.,x*2.2-1.2));c+=q*kod(p+o*(1.+(x-.5)*.62*(.25+r)));w+=q;}
-    c/=w;
-    vec3 N=vec3(n,nz),R=vec3(2.*nz*n,2.*nz*nz-1.);
-    vec2 e=(uE-uC)/uS.y;
-    vec3 L1=normalize(vec3(-.55+e.x*.9,-.75+e.y*.6,.62)),L2=normalize(vec3(.8+e.x*.3,.55+e.y*.3,.25));
-    float f=.03+.97*pow(r,2.6);
-    float s1=smoothstep(.80,.985,dot(R,L1)),s2=smoothstep(.86,.99,dot(R,L2));
-    float eg=.5-.5*R.y;
-    float per=smoothstep(uP*5.,0.,b);                        // vékony fényes él a peremen
-    // sötétben: fény a peremen; világosban: a perem sötétedik, a csillanás fehér
-    vec3 so=c*(1.-.45*f)+vec3(.93,.96,1.)*(s1*.62+s2*.30+f*(.05+.22*eg)+per*(.10+.32*eg));
-    vec3 vi=c*(1.-.42*f-.10*per)+vec3(1.)*(s1*.75+s2*.35)*(.35+.65*f);
-    vi=mix(vi,vi*vec3(.93,.95,.98),.6*r);
-    c=mix(vi,so,uT);
-    c=mix(c,kod(p),smoothstep(.55,1.,uZ));
-    k=mix(k,c,al);
+  vec2 p=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);float d=length(p-uL.xy),fe=exp(-d*d/(uD*uD));
+  vec3 k=mix(VI+vec3(.043,.043,.051)*fe*min(uG*14.,1.)-.03*(1.-fe)*min(uG*14.,1.),SO+vec3(.93,.96,1.)*fe*uG,T);
+  float el=(p.x-uX)/uW+.35*pow(abs(p.y-uM.y)/uR.y*2.,2.),g=exp(-el*el*1.6)*step(-1e4,uX);     // a fény éle enyhén ívelt, mint egy lámpa széle
+  float kesz=smoothstep(.55,-.55,el)*step(-1e4,uX);
+  if(uKa>0.&&kesz<1.){
+    float z;vec3 c=kod(p,z);float b=(.50+.62*exp(-d*d/(uD*uD*.55))+1.5*g)*uKa*clamp(1.-z*.9,.35,1.15);
+    float mx=max(c.r,max(c.g,c.b))+min(c.r,min(c.g,c.b));vec3 vi=(1.-mx+c)*k;vi=mix(vi,vi*vi*vi,.35);
+    k=mix(mix(k,vi,min(b,1.)),k+c*b,T);
   }
-  ki=vec4(k,1);
+  if(uN>0.)k=nev(k,p);
+  if(kesz>0.){
+    vec2 u=(p-uI.xy)/uI.zw;vec3 c=texture(tI,u).rgb;
+    c*=1.+1.1*g;c+=vec3(1.,.93,.84)*g*.05;
+    k=mix(k,c,kesz);
+  }
+  k+=vec3(.95,.97,1.)*g*mix(.02,.045,T)*(1.-kesz);
+  ki=vec4(k+(zaj(p)-.5)/255.,1);
 }`;
+const sima=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},lep=t=>{t=Math.min(1,Math.max(0,t));return t*t*t*(t*(6*t-15)+10)};
+const koz=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
+// a kész oldal képei: mindig az a kivágás kell, amelyik nem szélesebb a képernyőnél, így a felirata végig kifér
+const LAPOK=[['a',1.548],['b',1.199],['c',.719],['d',.43]];
+const UT=2300,VAR=480,REP=1500;                                           // a fény útja, a kész név ideje, a repülés (ms)
 
-export function nyito(v,{forma='Unique',suly=700,sotet=true,mozog=true,szokoz=null,leut=null}={}){
-  const gl=v.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
-  if(!gl)return null;
-  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
-  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
-  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
-  gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  const U={};for(let i=0,n=gl.getProgramParameter(pr,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(pr,i).name;U[a.replace('[0]','')]=gl.getUniformLocation(pr,a)}
-  ['tB','tK','tF'].forEach((n,i)=>gl.uniform1i(U[n],i));
-  const kis=innerWidth<900,meret={};
-  const tolt=async(i,url,szurke,mip=true)=>{
-    const be={premultiplyAlpha:'none',colorSpaceConversion:'none'},k=await fetch(url).then(r=>r.blob()).then(b=>createImageBitmap(b,be)).catch(async()=>{const m=new Image();m.src=url;await m.decode();return createImageBitmap(m,be)});
-    const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D,0,szurke?gl.R8:gl.RGBA8,szurke?gl.RED:gl.RGBA,gl.UNSIGNED_BYTE,k);
-    if(mip)gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    meret[i]=[k.width,k.height];k.close();
-  };
-  const formaz=async()=>{
-    const d=await domborzat('2',forma,suly);gl.activeTexture(gl.TEXTURE2);if(!formaz.t)formaz.t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,formaz.t);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,d.S,d.M,0,gl.RGBA,gl.FLOAT,d.T);
-    for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
-    meret[2]=[d.S,d.M];gl.uniform1f(U.uM,d.M);
-    formaz.q=[.3464,.7589];formaz.l=.0616;if(W)hely();                          // a cső ott a legvastagabb, ahol a szár a talpba ér: ide repülünk be
-  };
-  let W=0,H=0,P=1,B=[0,0,1,1];
-  const A={t:sotet?1:0,tc:sotet?1:0,p:0,v:0,vc:0,e:[0,0],ec:null,utolso:0,egerAlatt:null,h:1,hd:0,nagy:1};          // h: hol tart a kivilágosodás, 1 = kész
-  const fenyek=[],TOBB=12;                                     // {k,f,c,n,v}: gomb, fény most és cél, lenyomás és sebessége
+export function nyito(v,{sotet=true,mozog=true,cim,tm,logo,szoveg,feler,leszall,ott}={}){
+  const gl=v.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+  const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}
+  gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const U={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;U[a]=gl.getUniformLocation(p,a)}
+  ['t','tB','tK','tI'].forEach((n,i)=>{gl.uniform1i(U[n],i);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());if(i)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([0]));
+    for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)});
+  const kepre=(i,k,szurke)=>{gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,szurke?gl.R8:gl.RGB8,szurke?gl.RED:gl.RGB,gl.UNSIGNED_BYTE,k);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)};
+  const tolt=url=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none'})).catch(async()=>{const k=new Image();k.src=url;await k.decode();return createImageBitmap(k)});
+  const tukor=async()=>{const k=await tolt('img/billentyuk-0.webp');kepre(1,k,true);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);k.close();ker()};
+
+  let W=0,H=0,P=1,d=null,lat=true,fut=0,utolso=0,all=false,elt=0;
+  const A={p:0,x:null,y:null,e:0,ec:0,T:sotet?1:0,l:null,g:0,N:0,Nc:0,f:0,G:mozog?0:1};   // g: görgetés; N: a név jelenléte; f: repülés; G: a mondat mögötti fény
+  const J={megy:false,t0:0,szolt:false,ert:false};                          // a nyitójelenet órája
   // ha a gép nem bírja, kevesebb képponttal rajzolunk; ha ez nem segít (pl. 30 képes takarékos mód), visszaállunk
   const fok={q:1,n:0,o:0,elozo:0,kesz:false};
   const merj=ms=>{
-    if(fok.kesz||ms>200)return;
-    fok.o+=ms;if(++fok.n<50)return;
-    const a=fok.o/fok.n;fok.n=fok.o=0;
+    if(fok.kesz||ms>200)return;fok.o+=ms;if(++fok.n<50)return;const a=fok.o/fok.n;fok.n=fok.o=0;
     if(fok.elozo&&a>fok.elozo*.92){fok.q=Math.min(1,fok.q/.74);fok.kesz=true;hely()}
-    else if(a>21&&fok.q>.45){fok.elozo=a;fok.q*=.74;hely()}
+    else if(a>22&&fok.q>.55){fok.elozo=a;fok.q*=.74;hely()}
     else if(fok.elozo)fok.kesz=true;
   };
-  const hely=()=>{
-    const d=v.getBoundingClientRect();W=d.width;H=d.height;P=Math.min(devicePixelRatio||1,2);if(W*H*P*P>5.2e6)P=Math.sqrt(5.2e6/(W*H));P*=fok.q;
+  let n0=null,n1=null,M=null,K=null,L=null;                                 // a név a képen és a fejlécben, a mondat, a kódlap, a kész oldal
+
+  function hely(){
+    W=v.clientWidth;H=v.clientHeight;if(!W)return;P=Math.min(devicePixelRatio||1,2);if(W*H*P*P>4.6e6)P=Math.sqrt(4.6e6/(W*H));P*=fok.q;
     v.width=Math.round(W*P);v.height=Math.round(H*P);gl.viewport(0,0,v.width,v.height);
-    const allo=W/H<.95,bw=allo?2.05*W:Math.max(1.195*W,1.925*H),bh=bw*487/938,al=allo?Math.max(.07*H,78):0;
-    B=[W/2-.581*bw,H-al-bh,bw,bh];
-    if(!A.ec){A.ec=[W*.5,H*(allo?.62:.5)];A.e=[...A.ec]}
-  };
-  const kozep=k=>{const r=BILL.get(k);return B[0]+(r[0]+r[2])/2*B[2]};
-  const gyujt=(k,ero=1,ido=260,nema=false)=>{let f=fenyek.find(x=>x.k===k);if(!f){f={k,f:0,c:0,n:0,v:0};fenyek.unshift(f);if(fenyek.length>TOBB)fenyek.pop()}if(!nema&&(!f.c||ero>f.c+.3))leut?.(k,true,ero,kozep(k));f.nema=nema;f.c=ero;f.ki=performance.now()+ido};
-  const alatt=(x,y)=>{const u=(x-B[0])/B[2],w=(y-B[1])/B[3];for(const[k,r]of BILL)if(u>r[0]-.0064&&u<r[2]+.0064&&w>r[1]-.0119&&w<r[3]+.0119)return k;return null};
-  let lat=true,fut=0,kesz=false,all=false;const g=new Float32Array(TOBB*4),f=new Float32Array(TOBB*2);
-  const kep=most=>{
-    fut=0;if(!kesz)return;
-    if(A.utolso)merj(most-A.utolso);
-    const dt=Math.min(50,most-(A.utolso||most-16));A.utolso=most;const s=t=>1-Math.exp(-dt/t);
-    A.t+=(A.tc-A.t)*s(190);if(A.h>=1)A.v+=(A.vc-A.v)*s(420);
-    const leng=mozog?[Math.sin(most/2900)*W*.012,Math.cos(most/3700)*H*.014]:[0,0];
-    A.e[0]+=(A.ec[0]+leng[0]-A.e[0])*s(95);A.e[1]+=(A.ec[1]+leng[1]-A.e[1])*s(95);
-    let el=false;
-    for(const f of fenyek){
-      if(most>f.ki&&f.c){if(!f.nema)leut?.(f.k,false,f.c,kozep(f.k));f.c=0}
-      f.f+=(f.c-f.f)*s(f.c>f.f?A.h<1?80:45:430);
-      // lefelé azonnal, fölfelé lágyan, rugó módjára, de lengés nélkül
-      const c=f.c?.3+.66*f.c:0,w=c>f.n?.034:.0125;
-      for(let i=0,h=dt/4;i<4;i++){f.v+=(w*w*(c-f.n)-2*w*f.v)*h;f.n+=f.v*h}
-      if(f.k===' ')el=f.n;
+    if(d){                                                                  // a felirat a rács 68 %-a magas, körben 16 % üres sávval
+      const q=.16*Math.min(d.S,d.M),iw=d.S-2*q,ih=d.M-2*q,k=Math.min(W*(W<700?.9:.885)/iw,H*.66/ih);
+      n0={x:W/2,y:H*.5,w:d.S*k,h:d.M*k,iw:iw*k,ih:ih*k};celoz();
     }
-    for(let i=fenyek.length;i--;)if(!fenyek[i].c&&fenyek[i].f<.004&&Math.abs(fenyek[i].n)<.004)fenyek.splice(i,1);
-    // kivilágosodás a nyitás végén: előbb a billentyűzet, kicsit később az üveg 2-es
-    if(A.hd)A.h=Math.min(1,A.h+dt/A.hd);
-    const sima=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},be=sima(A.h),N=A.nagy+(1-A.nagy)*be;
-    if(A.hd)A.v=Math.max(A.v,sima((A.h-.25)/.75));
-    const ox=B[0]+.581*B[2],oy=B[1]+430/487*B[3],b=[ox+(B[0]-ox)*N,oy+(B[1]-oy)*N,B[2]*N,B[3]*N],lep=N*(1-.035*(el||0));
-    if(szokoz&&A.sz!==lep){A.sz=lep;szokoz(lep)}
-    // a 2-es: nyugalomban középen áll, görgetésre a szára közepébe repülünk bele
-    const[fw,fh]=meret[2],allo=W/H<.95,p=A.p;
-    const z=Math.min(1,p/.58),zz=z*z*(3-2*z),m0=allo?Math.min(H*.66,W*1.18*fh/fw):H*.86,na=Math.exp(zz*Math.log(Math.max(12,Math.hypot(W,H)*.66/(formaz.l*m0))));
-    const m=m0*na*(.97+.03*A.v),sz=m*fw/fh;
-    const q=formaz.q;
-    const kx=W/2+(allo?0:0),ky=allo?H*.375:H*.435;
-    const x0=kx+(q[0]-.5)*m0*fw/fh,y0=ky+(q[1]-.5)*m0,c=Math.min(1,zz*1.6);
-    const qx=x0+(W/2-x0)*c,qy=y0+(H/2-y0)*c;
-    const dx=mozog?(A.e[0]-W/2)*-.012*(1-z):0,dy=mozog?(A.e[1]-H/2)*-.012*(1-z):0;
-    const X=qx-(q[0]-.5)*sz+dx,Y=qy-(q[1]-.5)*m+dy;
-    const ks=Math.max(W*1.12,H*1.6*(allo?1.05:1.12));
-    gl.uniform2f(U.uR,v.width,v.height);gl.uniform2f(U.uC,X*P,Y*P);gl.uniform2f(U.uS,sz*P,m*P);
-    gl.uniform2f(U.uE,A.e[0]*P,A.e[1]*P);gl.uniform4f(U.uB,b[0]*P,b[1]*P,b[2]*P,b[3]*P);gl.uniform1f(U.uL,be);
-    fenyek.forEach((x,i)=>{const r=BILL.get(x.k);g.set([(b[0]+r[0]*b[2])*P,(b[1]+r[1]*b[3])*P,(b[0]+r[2]*b[2])*P,(b[1]+r[3]*b[3])*P],i*4);f[i*2]=x.f;f[i*2+1]=x.n});
-    gl.uniform4fv(U.uG,g);gl.uniform2fv(U.uF,f);gl.uniform1i(U.uN,fenyek.length);
-    gl.uniform1f(U.uT,A.t);gl.uniform1f(U.uZ,z);gl.uniform1f(U.uV,A.v);gl.uniform1f(U.uP,P);
-    gl.uniform1f(U.uKs,ks*P);gl.uniform2f(U.uK,(W*(allo?.06:.30)-ks*(allo?.13:.16)-p*W*.05)*P,(H*.5-ks/1.6*.5-p*H*.06)*P);
-    gl.drawArrays(gl.TRIANGLES,0,3);
-    if(lat&&((mozog&&p<.58)||Math.abs(A.tc-A.t)>.002||Math.abs(A.vc-A.v)>.002))ker();else A.utolso=0;   // a kódban már minden áll, ott nem rajzolunk fölöslegesen
+    mondat();lapHely();
+  }
+  /* hová repül a név: a fejléc logójának betűire, képpontra */
+  function celoz(){
+    const s=logo.querySelector('span'),i=logo.querySelector('i'),r=s.getBoundingClientRect(),fs=parseFloat(getComputedStyle(s).fontSize);
+    const pr=document.createElement('span');pr.style.cssText='display:inline-block;width:0;height:0';s.prepend(pr);const al=pr.getBoundingClientRect().bottom;pr.remove();
+    const c=celoz.c||=document.createElement('canvas').getContext('2d');c.font=`700 ${fs}px Unique`;const o=c.measureText('kettostudio');
+    const bal=r.left-o.actualBoundingBoxLeft,jobb=r.left+o.actualBoundingBoxRight-.06*fs,f=al-o.actualBoundingBoxAscent,a=al+o.actualBoundingBoxDescent,kx=n0.w/n0.iw,ky=n0.h/n0.ih;
+    n1={x:(bal+jobb)/2,y:(f+a)/2,w:(jobb-bal)*kx,h:(a-f)*ky};
+    const A=o.fontBoundingBoxAscent/fs,D=o.fontBoundingBoxDescent/fs,m=n0.ih*.44;
+    n0.tm=[.06,-.08,m];n1.tm=[(i.getBoundingClientRect().left-jobb)/fs,(al-(.5*(1-A-D)+A)*fs-f)/fs,fs];           // a ™ a név jobb felső sarkához képest, a saját méretében mérve
+  }
+  /* a mondat helye és mérete nyugalomban; hátralépve akkora lesz, mint a kód betűi */
+  function mondat(){
+    const t=cim.style.transform;cim.style.transform='none';
+    const g=document.createRange();g.selectNodeContents(cim);const r=[...g.getClientRects()].filter(e=>e.width>4),b=cim.getBoundingClientRect(),vr=v.getBoundingClientRect(),fs=parseFloat(getComputedStyle(cim).fontSize);
+    cim.style.transform=t;if(!r.length)return;
+    const sorok=new Set(r.map(e=>Math.round(e.top))).size,x0=Math.min(...r.map(e=>e.left)),x1=Math.max(...r.map(e=>e.right)),veg=Math.min(34,Math.max(19,W*.02));
+    M={x:b.left+b.width/2-vr.left,y:b.top+b.height/2-vr.top,w:x1-x0,sorok,veg:veg/fs};
+  }
+  const kodra=async()=>{
+    if(!M)return;const kulcs=[W,H,M.w|0,M.veg].join();if(K?.kulcs===kulcs)return;
+    const kp=Math.min(P,Math.sqrt(9e6/(W*1.4*H*1.5)),4090/(W*1.4),4090/(H*1.5));
+    const uj=await kodlap({W:W*1.4,H:H*1.5,P:kp,szel:M.w*M.veg,sorok:M.sorok,betu:M.veg*parseFloat(getComputedStyle(cim).fontSize)*.9});
+    K={...uj,kulcs,P:kp};kepre(2,K.v);K.elo?.(null);ker();
   };
-  const ker=()=>{if(!fut&&lat&&!all)fut=requestAnimationFrame(kep)};                    // utolso=0: újraindulás után nem mérünk
-  const sajat={
-    kesz:Promise.all([tolt(0,`img/billentyuk-${kis?0:1}.webp`,true),tolt(1,`img/kod-${kis?0:1}.webp`,false),formaz()]).then(()=>{hely();kesz=true;ker()}),
-    tema(s,most){A.tc=s?1:0;if(!mozog||most){A.t=A.tc;if(kesz){cancelAnimationFrame(fut);kep(performance.now())}}else ker()},
-    async forma(f,s){if(f===forma&&s===suly)return;forma=f;suly=s;await formaz();ker()},
-    halad(p){if(p!==A.p){A.p=p;if(p>.15&&kesz)A.v=1;ker()}},
-    gomb(k,ero=1.1,ido=170){k=k===' '?k:k.toUpperCase();if(k==='Ő')k='Ö';if(BILL.has(k)){gyujt(k,ero,ido);ker();return true}},
-    fel(k){k=k===' '?k:k.toUpperCase();const f=fenyek.find(x=>x.k===k);if(f)f.ki=0},
-    // az egér alatt lévő gomb lent marad, amíg rajta áll; gyors mozdulatnál minden gomb lemegy, amin átsuhant
-    eger(x,y,egerrel=true){
-      const e=A.ec;A.ec=[x,y];if(A.p>=.12)return null;
-      const k=alatt(x,y),u=A.egerAlatt;
-      if(egerrel&&A.volt){const d=Math.hypot(x-e[0],y-e[1]),n=Math.min(40,Math.ceil(d/(B[2]*.03)));for(let i=1;i<n;i++){const q=alatt(e[0]+(x-e[0])*i/n,e[1]+(y-e[1])*i/n);if(q&&q!==k)gyujt(q,.7,70)}}
-      if(u&&u!==k){const r=fenyek.find(q=>q.k===u);if(r&&r.ki>1e12)r.ki=0}
-      if(k)gyujt(k,.72,egerrel?1e13:420,!egerrel);
-      A.volt=egerrel;A.egerAlatt=egerrel?k:null;ker();return k},
-    elment(){const r=fenyek.find(q=>q.k===A.egerAlatt);if(r)r.ki=0;A.egerAlatt=null;A.volt=false;ker()},
-    itt:(x,y)=>alatt(x,y),
-    kattan(x,y){const k=alatt(x,y);if(k){gyujt(k,1.3,190);const r=A.egerAlatt===k;setTimeout(()=>{if(r&&A.egerAlatt===k){gyujt(k,.72,1e13);ker()}},190)}ker();return k},
-    allj(b){all=b;A.utolso=0;if(b){cancelAnimationFrame(fut);fut=0}else ker()},   // nyitott panel alatt a kép áll, így az üveg könnyű
-    // telefonon kicsit távolabbról indul, hogy minden gépelt gomb a képen legyen
-    sotetbol(){A.h=0;A.hd=0;A.v=A.vc=0;A.nagy=W/H<.95?Math.min(1,1.36*W/B[2]):1;ker()},
-    kivilagosodik(ms){if(A.h<1)A.hd=A.hd?Math.min(A.hd,ms):ms;else A.v=1;A.vc=1;ker()},
-    A
+  const lapHely=()=>{
+    if(!L)return;const s=W,h=s/L.a;L.r=[0,H-h,s,h];if(h<H){L.r=[(W-H*L.a)/2,0,H*L.a,H]}                                                                       // alulra igazítva: a felirat lent van
   };
-  new ResizeObserver(()=>{hely();ker()}).observe(v);
-  new IntersectionObserver(e=>{lat=e[0].isIntersecting;A.utolso=0;ker()}).observe(v);
-  v.addEventListener('webglcontextlost',e=>{e.preventDefault();kesz=false;v.style.opacity=0});
-  return sajat;
+  const lapra=async()=>{
+    const a=W/H,[n,ar]=LAPOK.find(x=>x[1]<=a*1.02)||LAPOK.at(-1);if(L?.n===n)return;
+    const k=await tolt(`img/katlan-${n}.webp`);kepre(3,k);L={n,a:ar};k.close();lapHely();ker();
+  };
+  function kep(most){
+    fut=0;if(!W||!M)return;
+    if(utolso)merj(most-utolso);const dt=Math.min(50,most-(utolso||most-16));utolso=most;elt+=dt;const s=t=>1-Math.exp(-dt/t);
+    if(J.megy){
+      const t=most-(J.t0||=most);A.p=t<UT?lep(t/UT)*.35+sima(t/UT)*.65:1;A.N=Math.min(1,t/500);
+      if(t>UT*.86&&!J.szolt){J.szolt=true;tm.classList.add('be')}
+      const f=(t-UT-VAR)/REP;A.f=lep(f);if(f>.44&&!J.ert){J.ert=true;feler?.()}
+      if(f>=1){J.megy=false;A.Nc=0;vege()}
+    }else A.N+=(A.Nc-A.N)*s(90);
+    if(A.N<.004&&!J.megy)A.N=0;
+    A.G+=((J.megy&&A.f<.45?0:1)-A.G)*s(520);
+    // görgetés: a mondat hátralép (0–.4), a kód áll, aztán a fény végigmegy rajta (.5–.86)
+    const z=lep(koz(A.g,.02,.40)),z2=L?koz(A.g,.50,.86):0,sc=Math.exp(Math.log(M.veg)*z),dol=(.30*z+(A.e?(A.x/W-.5)*.05*A.e*z:0))*(W<700?.72:1),nt=Math.max(W,H*.9)*.95;
+    // a lámpa
+    A.e+=(A.ec-A.e)*s(260);let c;
+    if(J.megy&&A.f<.02)c=[W*(A.p*1.12-.06),n0.y+H*(.16*A.p-.24)];
+    else{const x=W*(.5+.15*Math.sin(elt/4100)),y=M.y+H*.09*Math.cos(elt/5300);c=[x+((A.x??x)-x)*A.e,y+((A.y??y)-y)*A.e]}
+    const el=W*(-.30+1.62*z2*(1.6-.6*z2)/1);if(z2>0&&z2<1)c=[c[0]+(el-c[0])*sima(z2*6),c[1]];
+    if(!A.l||!mozog)A.l=[...c];const ta=J.megy&&A.f<.02?90:A.e>.5||z2>0?110:620;for(const i of[0,1])A.l[i]+=(c[i]-A.l[i])*s(ta);
+    // a név
+    const f=A.f,lg=(a,b)=>(a**.4*(1-f)+b**.4*f)**2.5;
+    if(A.N>0&&d){
+      const w=lg(n0.w,n1.w),h=lg(n0.h,n1.h),u=(w-n1.w)/(n0.w-n1.w),x=n1.x+(n0.x-n1.x)*u,y=n1.y+(n0.y-n1.y)*u,o=Math.min(n0.w,n0.h),vg=koz(A.p,.62,.92);
+      gl.uniform2f(U.uC,x*P,y*P);gl.uniform2f(U.uS,w*P,h*P);gl.uniform1f(U.uF,sima(koz(f,.30,.86)));
+      gl.uniform1f(U.uA,.12+(A.T>.5?.88:.62)*sima(vg));gl.uniform3f(U.uL,A.l[0]*P,A.l[1]*P,o*.52*P);gl.uniform1f(U.uD,(o*(.95+.5*vg)*(1-A.G)+Math.max(W,H)*.40*A.G)*P);
+      const a=n0.tm,b=n1.tm,mm=lg(a[2],b[2]),e=i=>(a[i]+(b[i]-a[i])*f)*mm;tm.style.transform=`translate(${x+w*n0.iw/n0.w/2+e(0)}px,${y-h*n0.ih/n0.h/2+e(1)}px) scale(${mm/100})`;
+    }else{gl.uniform3f(U.uL,A.l[0]*P,A.l[1]*P,1);gl.uniform1f(U.uD,Math.max(W,H)*.40*P)}
+    gl.uniform1f(U.uN,d?A.N:0);gl.uniform1f(U.uG,J.megy&&A.f<.45?.036:.036+.054*A.G*(1-.6*z));
+    gl.uniform2f(U.uR,v.width,v.height);gl.uniform1f(U.T,A.T);gl.uniform2f(U.uM,M.x*P,M.y*P);
+    // a kód
+    const ka=K?sima(koz(A.g,.03,.30)):0;gl.uniform1f(U.uKa,ka);
+    if(ka>0){
+      gl.uniform2f(U.uKm,K.W*P,K.H*P);gl.uniform1f(U.uKz,sc/M.veg);gl.uniform1f(U.uKb,16*P*(1-z)**1.5);gl.uniform2f(U.uY,Math.sin(dol),Math.cos(dol));gl.uniform1f(U.uV,nt*P);
+      const r=K.elo?.([A.l[0]/W,A.l[1]/H]);if(r){gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,r.x,r.y,gl.RGB,gl.UNSIGNED_BYTE,r.v)}
+    }
+    // a kész oldal
+    const na=1.05-.05*sima(koz(A.g,.5,1));if(L)gl.uniform4f(U.uI,(W/2+(L.r[0]-W/2)*na)*P,(H+(L.r[1]-H)*na)*P,L.r[2]*na*P,L.r[3]*na*P);
+    gl.uniform1f(U.uX,z2>=1?1e5:z2>0?el*P:-1e5);gl.uniform1f(U.uW,Math.max(W*.13,110)*P);
+    // a mondat együtt mozog a kódlappal, és a fénnyel tűnik el
+    if(A.sz!==A.g||A.sd!==dol){A.sz=A.g;A.sd=dol;
+      cim.style.transform=z>0?`perspective(${nt}px) rotateY(${dol}rad) scale(${sc})`:'';
+      const e=(el-(M.x-cim.offsetWidth/2*sc))/sc,b=W*.05/sc;cim.style.maskImage=cim.style.webkitMaskImage=z2>0&&z2<1?`linear-gradient(90deg,transparent ${e-b}px,#000 ${e+b}px)`:'';cim.style.visibility=z2>=1?'hidden':'';
+      const o=1-koz(A.g,.01,.09);for(const x of szoveg){x.style.transition=A.g>0?'none':'';x.style.opacity=o<1?o:'';x.style.visibility=o?'':'hidden'}
+      ott?.(z2>.93);
+    }
+    gl.drawArrays(gl.TRIANGLES,0,3);v.classList.add('kesz');
+    if(lat&&!all&&(J.megy||A.N>0||Math.abs(A.Nc-A.N)>.004||mozog&&A.g<.985))ker();else utolso=0;
+  }
+  const ker=()=>{if(!fut&&lat&&!all)fut=requestAnimationFrame(kep)};
+  function vege(){tm.classList.remove('be');leszall?.()}
+  let ido;new ResizeObserver(()=>{hely();ker();clearTimeout(ido);ido=setTimeout(()=>{if(K)kodra();if(L)lapra().catch(()=>{})},260)}).observe(v);
+  new IntersectionObserver(e=>{lat=e[0].isIntersecting;utolso=0;ker()}).observe(v);
+  v.addEventListener('webglcontextlost',e=>{e.preventDefault();d=K=L=null;v.classList.remove('kesz')});
+  hely();
+  return{
+    /* a krómból való név előkészítése, aztán a jelenet: a fény, a ™, a repülés */
+    async indit(){
+      await document.fonts.load('700 100px Unique','kettostudio');
+      const uj=await domborzat('kettostudio','Unique',660,620,{koz:.016});if(J.ert)return;
+      d=uj;gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,d.S,d.M,0,gl.RGBA,gl.FLOAT,d.T);gl.uniform2f(U.m,d.S,d.M);hely();
+      await Promise.race([tukor(),new Promise(r=>setTimeout(r,900))]).catch(()=>{});if(J.ert)return;
+      A.Nc=1;J.t0=0;J.megy=true;ker();
+    },
+    /* a jelenet azonnali lezárása: aki görget vagy kattint, annak a kész oldal jön */
+    zar(){J.megy=false;J.ert=true;A.p=1;A.Nc=0;vege();ker()},
+    keszul:async()=>{await kodra();await lapra()},
+    halad(g){if(g!==A.g){A.g=g;ker()}},
+    eger(x,y){A.x=x;A.y=y;A.ec=1;ker()},
+    elment(){A.ec=0;ker()},
+    tema(s){A.T=s?1:0;if(lat){cancelAnimationFrame(fut);kep(performance.now())}},
+    allj(b){all=b;utolso=0;if(b){cancelAnimationFrame(fut);fut=0}else ker()},
+    ujramer(){hely();ker()},
+    A,J
+  };
 }

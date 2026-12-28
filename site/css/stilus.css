@@ -2,6 +2,8 @@
    A logó, a névfal és a nagy név Unique. */
 @font-face{font-family:InterA;src:url(../fonts/inter-1.woff2) format("woff2");font-weight:100 900;size-adjust:96.9%;font-display:swap}
 @font-face{font-family:InterA;src:url(../fonts/inter-2.woff2) format("woff2");font-weight:100 900;size-adjust:96.9%;font-display:swap;unicode-range:U+150-151,U+170-171}
+@font-face{font-family:JBMono;src:url(../fonts/jbmono-1.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:JBMono;src:url(../fonts/jbmono-2.woff2) format("woff2");font-weight:500;font-display:block;unicode-range:U+150-151,U+170-171}
 @font-face{font-family:Unique;src:url(../fonts/Unique-VF.ttf) format("truetype");font-weight:100 700;font-display:swap}
 :root{
   --hat:#f4f4f2;--rgb:12,12,14;--tinta:#0c0c0e;--halk:#6e6e73;--lap:255,255,255;--feny:.8;
@@ -9,7 +11,6 @@
   --ki:cubic-bezier(.19,1,.22,1);--sima:cubic-bezier(.45,0,.1,1);
   --hat2:#fff;--sz:InterA,"Helvetica Neue",Arial,sans-serif;
   --tart:min(1260px,100vw - var(--m)*2);--szel:calc((100vw - var(--tart))/2);--koz:clamp(112px,11vw,176px);
-  --bw:max(119.5vw,192.5svh);--bh:calc(var(--bw)*.5195);--bal:0px;
 }
 [data-tema=sotet]{--hat:#09090a;--hat2:#1a1a1c;--rgb:245,245,247;--tinta:#f5f5f7;--halk:#8e8e93;--lap:24,24,27;--feny:.16;color-scheme:dark}
 
@@ -150,7 +151,6 @@ img,canvas{display:block;max-width:none}
 .menu a{display:inline-block;letter-spacing:var(--l48);line-height:1.2;white-space:nowrap}
 .menu li{opacity:0;transform:translateX(46px);transition:opacity .4s,transform .4s}
 .menu.nyitva li{opacity:1;transform:none;transition:opacity .7s var(--d),transform 1s var(--ki) var(--d)}
-.kontakt-van .jel{opacity:0}
 .menu-van .fej{z-index:55}
 .menu-van .fej .jobbra{translate:-8px}.menu-van .fej .logo{translate:none}
 .menu-van .menugomb{translate:-1.5px}
@@ -177,34 +177,28 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 .mozog .lapka.nyitva h2,.mozog .lapka.nyitva form>*{opacity:1;translate:none;transition:opacity .7s var(--d),translate 1s var(--ki) var(--d),border-radius .6s var(--ki),background .5s,padding .6s var(--ki),box-shadow .4s,scale .35s var(--ki)}
 .kontakt-van :is(.menugomb,.valto,.hanggomb){opacity:.35;pointer-events:none}
 
-/* nyitó: billentyűzet, üveg 2-es, kód */
+/* nyitó: egyetlen lámpa a sötétben, a név, a mondat, a kód és a kész oldal */
 .nyito{position:relative}
 .pin{position:relative;height:100svh;overflow:clip}
-.alap{position:absolute;width:var(--bw);height:var(--bh);left:calc(50vw - var(--bw)*.581);bottom:var(--bal);opacity:.27;filter:brightness(1.1)}
-[data-tema=vilagos] .alap{filter:invert(1);opacity:.2}
-.nyito.kep .alap{opacity:.62}
-.nyito canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
-.nyito.kesz canvas{opacity:1}
-.nyito.kesz .alap{visibility:hidden;transition:visibility 0s 1s}
-.nyito.mely.kesz canvas{transition:none}.nyito.mely.kesz .alap{transition:none}
-/* a fejléc alatt visszahúzódnak a billentyűk */
-.nyito .pin::after{content:"";position:absolute;inset:0 0 auto;height:clamp(110px,17svh,170px);background:linear-gradient(var(--hat) 22%,transparent);opacity:.86;pointer-events:none}
-/* a név a szóköz-billentyűn: a gomb helyéhez és méretéhez kötve, az alsó és felső köz egyforma */
-.szokoz{--koz:0em;--em:calc(var(--bw)*.0822);position:absolute;left:calc(50vw - var(--bw)*.2207);width:calc(var(--bw)*.4414);bottom:calc(var(--bal) + var(--bh)*.034);height:calc(var(--bh)*.166);pointer-events:none}
-.jel{position:absolute;left:50%;top:50%;font:700 var(--em)/1 Unique,sans-serif;white-space:nowrap;letter-spacing:var(--koz);translate:calc(-50% + var(--koz)*.5) calc(-50% + .0785em);transition:opacity .45s;color:var(--tinta)}
-.jel i{position:relative;display:inline-block;font-style:normal;text-shadow:0 0 .16em rgba(var(--rgb),.14);transition:text-shadow 1.2s}
-[data-tema=vilagos] .jel i{text-shadow:none}
-.gepelt{position:absolute;left:0;top:0;width:1em;height:1em;overflow:visible;fill:currentColor;fill-rule:evenodd}
-.jel sup{position:absolute;left:100%;top:0;font-size:.42em;line-height:1;font-weight:560;letter-spacing:0;transition:opacity .9s}
-/* nyitás: üres felület, csak az a billentyű látszik, amelyik éppen lemegy; utána lágyan előjön a többi */
-.indul .fej{opacity:0!important}
-.indul .alap{visibility:hidden}
-.indul .jel :is(i,sup),.jel.ir :is(i,sup){opacity:0}
-.jel.ir :is(i,sup){transition:none}
-.jel.ir i{text-shadow:0 0 .16em transparent}
+.nyito canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.nyito canvas.kesz{opacity:1}
+.mondat{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 var(--m) 3svh;transition:opacity .45s}
+.mondat h1{text-wrap:balance}
+.mondat p{max-width:27em;margin:22px 0 34px;text-wrap:balance}
+.mozog .mondat>*{transition:opacity 1s cubic-bezier(.3,0,.3,1) var(--k,0s),translate 1.3s var(--ki) var(--k,0s)}
+.mozog .mondat p{--k:.12s}
+.mozog .mondat .gomb{--k:.22s;transition:opacity 1s var(--k),translate 1.3s var(--ki) var(--k),border-radius .6s var(--ki),scale .35s var(--ki)}
+.indul .mondat>*{opacity:0;translate:0 26px}
+.kontakt-van .mondat{opacity:0}
+.indul .fej>*,.repul .fej .logo{opacity:0!important;pointer-events:none}
+/* a kész oldal címe ott van, ahol a böngészőben is lenne */
+.cimsor{position:absolute;left:50%;top:86px;translate:-50% 0;display:flex;align-items:center;gap:10px;height:40px;padding:0 20px;border-radius:20px;background:rgba(18,17,16,.62);color:#f5f5f7;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s,border-radius .6s var(--ki)}
+.cimsor.be{opacity:1;visibility:visible;transition:opacity .5s,border-radius .6s var(--ki)}
+@media(hover:hover){.cimsor:hover{border-radius:5px}}
 .rejt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* a ™ a dombornyomott név vállán */
-.tm{position:absolute;font:560 100px/1 Unique,sans-serif;letter-spacing:0;pointer-events:none;margin:-.08em 0 0 .06em}
+/* a ™ a króm név vállán; a névvel együtt repül a fejlécbe */
+.tm{position:absolute;left:0;top:0;font:560 100px/1 Unique,sans-serif;letter-spacing:0;pointer-events:none;color:var(--tinta);opacity:0;transform-origin:0 0;transition:opacity .28s}
+.tm.be{opacity:.86;transition:opacity .8s}
 
 /* színátmenetként megadva: sima háttérszínnel a Chromium a takart vászon túlsó felét hagyta ki, és fekete sáv maradt a kód helyén */
 .lap{position:relative;z-index:2;background:linear-gradient(var(--hat),var(--hat))}
@@ -357,16 +351,6 @@ html:not(.mozog) .allj{display:none}
 .ablak img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .ablak .csak-vilagos img{object-position:50% 19%}
 [data-tema=sotet] .csak-vilagos,[data-tema=vilagos] .csak-sotet{display:none!important}
-/* névfal: króm név a sötétben, egyetlen lámpa */
-.fal canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
-.fal canvas.kesz{opacity:1}
-.fal p{display:none}
-.fal.kep .pin{display:grid;place-items:center}
-.fal.kep p{display:block;font:700 42vw/1 Unique,sans-serif;color:rgba(var(--rgb),.12)}
-.fal.kep .tm{display:none}
-.fal .tm{color:rgba(var(--rgb),.7)}
-.fal .tm.all{margin:0;transform-origin:0 0;transform:translate(-.08em,-.06em) rotate(-90deg)}
-
 /* a név tárgyakon */
 .targyak{display:grid;grid-template-columns:7fr 5fr;gap:14px;overflow:clip}
 .targyak figure{overflow:hidden;transform:translateZ(0)}
@@ -406,13 +390,12 @@ html:not(.mozog) .allj{display:none}
 .apro{display:flex;justify-content:center;gap:34px;color:var(--halk);margin-top:clamp(40px,4vw,70px)}
 
 /* görgetéshez kötött mozgás */
-.sda .nyito{height:330svh;view-timeline:--ny}
-.sda .lap{margin-top:-100svh}
-.sda .nyito .pin,.sda .ketten .pin{position:sticky;top:0}
+html:not(.sima) .nyito{height:460svh}
+html:not(.sima) .nyito .pin{position:sticky;top:0}
+html:not(.sima) .lap{margin-top:-100svh}
+.sda .ketten .pin{position:sticky;top:0}
 .sda .perem{animation:kisimul linear both;animation-timeline:view();animation-range:entry 100% cover 88%}
 @keyframes kisimul{to{transform:translateY(100%)}}
-.sda .szokoz{animation:elhal linear both;animation-timeline:--ny;animation-range:contain 0% contain 16%}
-@keyframes elhal{to{opacity:0}}
 .sda .dombor{animation:uszik linear both;animation-timeline:view()}
 @keyframes uszik{from{transform:translateY(var(--u0,9vw))}to{transform:translateY(var(--u1,-9vw))}}
 .sda .d1{--u0:4vw;--u1:150svh}
@@ -424,11 +407,7 @@ html:not(.mozog) .allj{display:none}
 .sda .ablak img{animation:hatrebb linear both;animation-timeline:--ke;animation-range:entry 45% contain 60%}
 @keyframes hatrebb{from{transform:scale(1.22)}to{transform:none}}
 
-/* a lámpa útja a néven, utána a tárgyak: mozgás közben kerekek, megérkezve szögletesek */
-.sda .fal{height:290svh;view-timeline:--fa}
-.sda .fal .pin{position:sticky;top:0}
-.sda .fal .tm{animation:felfeny linear both;animation-timeline:--fa;animation-range:contain 62% contain 82%}
-@keyframes felfeny{from{opacity:0}to{opacity:1}}
+/* a tárgyak: mozgás közben kerekek, megérkezve szögletesek */
 .sda :is(.cimke,.boritek,.kartya2){animation:szogletesre linear both;animation-timeline:view();animation-range:entry 0% cover 46%}
 @keyframes szogletesre{from{border-radius:var(--r0,26vw)}to{border-radius:0}}
 .cimke{--r0:0 30vw 30vw 0}.boritek{--r0:21vw}.kartya2{--r0:0 30vw 0 0}
@@ -444,7 +423,6 @@ html:not(.mozog) .allj{display:none}
 @keyframes tema{from{clip-path:inset(var(--vy) calc(100vw - var(--vx)) calc(100vh - var(--vy)) var(--vx) round 40vmax)}to{clip-path:inset(0 0 0 0 round 0)}}
 
 @media(max-aspect-ratio:95/100){
-  :root{--bw:205vw;--bal:max(7svh,78px)}
   .megallo{height:min(100svh,152vw)}
   .megallo img{object-position:100% 50%}
 }
@@ -527,7 +505,6 @@ html:not(.mozog) .allj{display:none}
   .lab li a{display:block;padding:5px 0}
   .apro{flex-direction:column;gap:4px}
 }
-/* görgetés-idővonal nélkül a nyitó egy képernyő */
 html:not(.sda) .perem{display:none}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}::view-transition-new(root){animation:none}}
 @media(max-width:760px) and (max-height:720px){.lapka-be{padding-top:66px;gap:10px}.lapka form{gap:4px}}

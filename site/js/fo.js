@@ -1,10 +1,8 @@
 import Lenis from './lenis.mjs';
 import {nyito} from './nyito.js';
 import {dombor} from './dombor.js';
-import {nevfal} from './nevfal.js';
 import {lencse,perem} from './uveg.js';
 import {hang} from './hang.js';
-import {felirat} from './felirat.js';
 import {galeria} from './galeria.js';
 import {minta} from './minta.js';
 
@@ -37,65 +35,41 @@ const H=hang();
 const halk=(k,ero,x=innerWidth/2)=>{H.le(k,ero,x);setTimeout(()=>H.fel(k,ero*.8,x),85)};                    // görgetésre: egy óvatos leütés
 const rezeg=()=>{if(H.be&&!finom)navigator.vibrate?.(7)};
 
-/* nyitó */
-const ny=$('.nyito'),vaszon=$('canvas',ny);
-const jel=$('.jel',ny);                                                    // a név a szóköz-billentyűn áll, vele együtt süllyed
-let N=null,elsoTap=true;                                                    // telefonon az első koppintásra a billentyűzet hanggal is leírja a nevet
-try{N=nyito(vaszon,{forma:'cso',sotet:sotet(),mozog,szokoz:n=>{jel.style.scale=n},leut:(k,le,ero,x)=>{const e=ny.classList.contains('gepel')?.86:ero>1?1:ero*.72;le?H.le(k,e,x):H.fel(k,e,x)}})}catch(e){console.warn(e)}
-/* nyitás: üres felületen a kurzor vár, a lenyomott billentyűk derengenek fel, és egy régi terminál betűivel leírják a nevet;
-   a felirat átfolyik a logóba, közben lágyan előjön a kép.
-   Nem zár el semmit: görgetésre, kattintásra vagy billentyűre azonnal kivilágosodik. */
-const FL=felirat(jel),UTEM=[0,170,320,420,600,840,970,1100,1240,1360,1510].map(t=>t+420),SZAKIT=['wheel','touchmove','pointerdown','keydown'];
-const latszik=()=>{clearTimeout(html.ora);html.classList.remove('indul')};
+/* nyitó: a fény végigmegy a néven, a név felrepül a fejlécbe, és megjelenik a mondat.
+   Nem zár el semmit: görgetésre, kattintásra vagy billentyűre azonnal a kész oldal jön. */
+const ny=$('.nyito'),SZAKIT=['wheel','touchmove','pointerdown','keydown'],cimsor=$('.cimsor');
+let N=null;
+const latszik=()=>{clearTimeout(html.ora);html.classList.remove('indul')},leszall=()=>{html.classList.remove('repul');if(N&&mozog)setTimeout(elore,200)};
+let kesz=false;const elore=()=>{if(kesz)return;kesz=true;N.keszul().catch(x=>{kesz=false;console.warn(x)})};                  // a kód és a kész oldal képe csak a nyitás után készül el
+try{N=nyito($('canvas',ny),{sotet:sotet(),mozog,cim:$('h1',ny),tm:$('.tm',ny),logo:$('.logo'),szoveg:$$('.mondat>:not(h1)',ny),feler:kiirva,leszall,ott:b=>cimsor.classList.toggle('be',b)})}catch(e){console.warn(e)}
+html.classList.toggle('sima',!N||!mozog);                                  // WebGL vagy mozgás nélkül csak a mondat van, görgethető jelenet nincs
 function kiirva(e){
   SZAKIT.forEach(t=>removeEventListener(t,kiirva));
-  if(e)FL.vege();
-  N.kivilagosodik(e?500:1900);
-  ny.classList.remove('gepel');latszik();
-}
-function gepel(){
-  clearTimeout(html.ora);
-  FL.leir({utem:UTEM,gomb:b=>N.gomb(b,.7,150),alakul:()=>setTimeout(()=>N.kivilagosodik(1900),160),kesz:kiirva});
-  SZAKIT.forEach(t=>addEventListener(t,kiirva,{passive:true}));
-}
-/* ugyanez még egyszer, már a világos billentyűzeten, hanggal */
-function ujra(){
-  if(nyitott||!N||!mozog||scrollY>innerHeight*.3){'ketto'.split('').forEach((b,i)=>setTimeout(()=>{H.le(b,.8);setTimeout(()=>H.fel(b,.7),95)},UTEM[i]-300));return}
-  FL.leir({utem:UTEM.map(t=>t-60),gomb:b=>H.be?N.gomb(b,1,130):FL.vege()});
+  latszik();if(e)N.zar();
 }
 if(N){
-  const ir=()=>html.classList.contains('indul')&&scrollY<60;
-  if(ir())ny.classList.add('gepel');
-  Promise.all([N.kesz,document.fonts.load('700 100px Unique','kettostudio')]).then(async()=>{
-    if(!ir()){ny.classList.add('kesz');return kiirva()}
-    N.sotetbol();ny.classList.add('kesz');jel.classList.add('ir');
-    if(document.hidden)await new Promise(r=>document.addEventListener('visibilitychange',r,{once:true}));      // háttérben nyílt lapon megvárja, hogy lássák
-    if(H.be)await Promise.race([H.elo(),new Promise(r=>setTimeout(r,350))]);                             // ahol a böngésző engedi, a gépelés is szól
-    gepel();
-  }).catch(e=>{console.warn(e);latszik();ny.classList.remove('gepel');ny.classList.add('kep')});
-}else latszik();
-if(!N)ny.classList.add('kep');
+  if(html.classList.contains('indul')&&scrollY<60){
+    clearTimeout(html.ora);
+    SZAKIT.forEach(t=>addEventListener(t,kiirva,{passive:true}));
+    (async()=>{
+      if(document.hidden)await new Promise(r=>document.addEventListener('visibilitychange',r,{once:true}));      // háttérben nyílt lapon megvárja, hogy lássák
+      await N.indit();
+    })().catch(e=>{console.warn(e);kiirva(true)});
+  }else{N.zar();kiirva()}
+}else{latszik();leszall()}
 let nyH=1;
-const halad=()=>{const p=sda?Math.min(1,Math.max(0,scrollY/nyH))*.58:0;ny.classList.toggle('mely',p>.12);N?.halad(p)};
-if(N){
-  ny.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const k=N.eger(e.clientX,e.clientY);vaszon.style.cursor=k===' '?'pointer':''}},{passive:true});
-  // egérrel a gomb a lenyomás pillanatában megy le, a műveletet a felengedés indítja
-  if(finom){
-    ny.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button)N.kattan(e.clientX,e.clientY)},{passive:true});
-    ny.addEventListener('pointerup',e=>{const k=e.pointerType==='mouse'&&!e.button&&N.itt(e.clientX,e.clientY);if(k)H.fel(k,.8,e.clientX)},{passive:true});
-  }
-  ny.addEventListener('click',e=>{const eger=finom&&e.pointerType!=='touch',k=eger?N.itt(e.clientX,e.clientY):N.kattan(e.clientX,e.clientY);if(k&&!eger)rezeg();if(k===' ')ugrik(helye($('#mit')),false);else if(k==='2')tema();else if(!eger&&H.be&&elsoTap){elsoTap=false;setTimeout(ujra,420)}});
-  ny.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')N.elment()});
-  // telefonon az ujj alatt derengenek fel a gombok, görgetés közben is
-  if(!finom){
-    ny.addEventListener('pointerdown',e=>N.eger(e.clientX,e.clientY,false),{passive:true});
-    ny.addEventListener('touchmove',e=>N.eger(e.touches[0].clientX,e.touches[0].clientY,false),{passive:true});
+const halad=()=>{if(N&&mozog)N.halad(Math.min(1,Math.max(0,scrollY/nyH)))};
+if(N&&mozog){
+  ny.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')N.eger(e.clientX,e.clientY)},{passive:true});
+  ny.addEventListener('pointerleave',()=>N.elment());
+  if(!finom){                                                               // telefonon a lámpa az ujjat követi
+    for(const t of['touchstart','touchmove'])ny.addEventListener(t,e=>N.eger(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+    for(const t of['touchend','touchcancel'])ny.addEventListener(t,()=>N.elment(),{passive:true});
   }
 }
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
-  if(scrollY<innerHeight*.5&&e.key.length===1)N?.gomb(e.key);
-  if(e.key==='2'&&!e.repeat)tema();
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='2')tema();
 });
 
 /* gombok, linkek és a nagy billentyűk: lenyomva koppan, felengedve visszajön; az űrlapban gépelve halkan minden leütés szól */
@@ -110,7 +84,7 @@ addEventListener('keydown',e=>{
   addEventListener('keyup',e=>{if(mezo(e))H.fel(e.key,.6,hol(e))});
 }
 /* a hangszóró: áthúzva néma; amíg a böngésző még nem engedett hangot, az első koppintás nem némít, hanem elindít.
-   Bekapcsolva a billentyűzet leírja a nevet, most már hanggal; minden leütésre a jel hullámai is megmozdulnak. */
+   Bekapcsolva két leütés szól; minden leütésre a jel hullámai is megmozdulnak. */
 const hg=$('.hanggomb'),hullam=$$('.hu',hg);
 const hangKi=()=>hg.setAttribute('aria-pressed',H.be);
 hangKi();
@@ -118,7 +92,7 @@ let vart=false;
 hg.addEventListener('pointerdown',()=>{vart=H.be&&!H.szol},{capture:true,passive:true});
 hg.addEventListener('click',()=>{
   const be=vart||H.valt();vart=false;hangKi();
-  if(be){elsoTap=false;ujra()}else FL.vege();
+  if(be)['k','o'].forEach((b,i)=>setTimeout(()=>{H.le(b,.8);setTimeout(()=>H.fel(b,.7),95)},120+i*190));
 });
 H.figyel(sz=>hg.classList.toggle('var',!sz));
 H.leut(ero=>hullam.forEach((h,i)=>mozog&&h.animate([{transform:'none'},{transform:`scale(${1+(.10+.09*i)*Math.min(1,ero+.3)})`,offset:.25},{transform:'none'}],{duration:260+i*70,easing:'cubic-bezier(.2,.7,.2,1)'})));
@@ -129,31 +103,18 @@ function temaKi(){vg.setAttribute('aria-pressed',sotet());$('meta[name=theme-col
 async function tema(){
   const r=$('i',vg).getBoundingClientRect(),uj=sotet()?'vilagos':'sotet';
   html.style.setProperty('--vx',r.left+r.width/2+'px');html.style.setProperty('--vy',r.top+r.height/2+'px');
-  const valt=async most=>{html.dataset.tema=uj;temaKi();N?.tema(uj==='sotet',most);F?.tema(uj==='sotet');await domborok()};
+  const valt=async()=>{html.dataset.tema=uj;temaKi();N?.tema(uj==='sotet');await domborok()};
   eltesz('tema',uj);
-  if(document.startViewTransition&&mozog)document.startViewTransition(()=>valt(true));else valt(false);
+  if(document.startViewTransition&&mozog)document.startViewTransition(valt);else valt();
 }
 vg.addEventListener('click',tema);temaKi();
-
-/* névfal: a lámpa görgetésre végigmegy a néven */
-const fal=$('.fal');
-let F=null;
-try{F=nevfal($('canvas',fal),{sotet:sotet(),mozog,jel:({x,y,m,all})=>{const e=$('.tm',fal);e.classList.toggle('all',all);e.style.cssText=`left:${x}px;top:${y}px;font-size:${m}px`}})}catch(e){console.warn(e)}
-if(!F)fal.classList.add('kep');
-const falon=()=>{if(!F)return;const r=fal.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight*1.2)return;F.halad(sda?(innerHeight*.45-r.top)/(r.height-innerHeight*.75):.8)};
-if(F&&finom&&mozog){fal.addEventListener('pointermove',e=>{const r=$('.pin',fal).getBoundingClientRect();F.eger(e.clientX,e.clientY-r.top)},{passive:true});fal.addEventListener('pointerleave',()=>F.elment())}
-if(F&&!finom&&mozog){                                                                                     // telefonon a lámpa az ujjat követi
-  const kov=e=>{const r=$('.pin',fal).getBoundingClientRect(),u=e.touches[0];F.eger(u.clientX,u.clientY-r.top)};
-  for(const t of['touchstart','touchmove'])fal.addEventListener(t,kov,{passive:true});
-  for(const t of['touchend','touchcancel'])fal.addEventListener(t,()=>F.elment(),{passive:true});
-}
 
 /* fejléc: a nyitó után lebegő sáv */
 const fej=$('.fej');
 function fejlec(){
-  fej.classList.toggle('lent',scrollY>(sda?nyH*1.02:innerHeight*.8));
+  fej.classList.toggle('lent',scrollY>(html.classList.contains('sima')?innerHeight*.8:nyH*.1));
 }
-addEventListener('scroll',()=>{halad();if(mozog&&allokep.matches)lepes();falon();fejlec();ebred()},{passive:true});
+addEventListener('scroll',()=>{halad();if(mozog&&allokep.matches)lepes();fejlec();ebred()},{passive:true});
 
 /* panelek */
 const menu=$('#menu'),kontakt=$('#kontakt'),mg=$('.menugomb'),kg=$('.kapszula');
@@ -292,9 +253,9 @@ let elozo=innerWidth;
 function meret(){
   nyH=Math.max(1,ny.offsetHeight-innerHeight*2);
   lencse(kg);perem(menu);perem(kontakt);
-  halad();falon();fejlec();
+  halad();fejlec();
 }
 let ido;
 addEventListener('resize',()=>{if(!finom&&innerWidth===elozo)return;elozo=innerWidth;meret();clearTimeout(ido);ido=setTimeout(domborok,250)});
 document.fonts.ready.then(meret);
-(window.requestIdleCallback||setTimeout)(()=>domborok().then(()=>F?.elo()).then(falon).then(()=>H.be&&H.elo()),{timeout:1200});
+(window.requestIdleCallback||setTimeout)(()=>domborok().then(()=>H.be&&H.elo()),{timeout:1200});
