@@ -1,6 +1,7 @@
 /* A nyitó, egyetlen lámpával. Sötétben végigmegy a krómból való néven, és a név ott marad.
    Minden további a görgetéshez van kötve: a név felmegy a fejlécbe, a helyén megjelenik a mondat, aztán a mondat végi pont
-   üvegcseppé nő, és rajta keresztül megnyílik a kód. Egyetlen négyszög, egyetlen árnyaló; csak akkor rajzol, amikor látszik. */
+   üvegcseppé nő, és rajta keresztül megnyílik a kód. Az oldal végén ugyanez visszafelé: a kód visszazárul egy mondat pontjába (zar).
+   Egyetlen négyszög, egyetlen árnyaló; csak akkor rajzol, amikor látszik. */
 import{domborzat}from'./domborzat.js';
 const VS=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0,1);}`;
@@ -87,7 +88,8 @@ void main(){
 }`;
 const sima=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},lep=t=>{t=Math.min(1,Math.max(0,t));return t*t*t*(t*(6*t-15)+10)};
 const koz=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
-const UT=2300;                                                            // a fény útja (ms)
+const KEP=new URL('../img/',import.meta.url).href;                           // az angol oldalról is ugyanott vannak
+const UT=2300,NYUGI=5000;                                                 // a fény útja; ennyi mozdulatlanság után még egyszer végigfut (ms)
 const FEL=[0,.30],NYIT=[.42,.90];                                         // görgetésre: a név felmegy; a pontból megnyílik a kód
 
 export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,logoban}={}){
@@ -99,11 +101,11 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
     for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)});
   const kepre=(i,k,szurke)=>{gl.activeTexture(gl.TEXTURE0+i);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,szurke?gl.R8:gl.RGB8,szurke?gl.RED:gl.RGB,gl.UNSIGNED_BYTE,k);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);k.close()};
   const tolt=url=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none'})).catch(async()=>{const k=new Image();k.src=url;await k.decode();return createImageBitmap(k)});
-  const tukor=async()=>{const k=await tolt('img/billentyuk-0.webp');kepre(1,k,true);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);ker()};
+  const tukor=async()=>{const k=await tolt(KEP+'billentyuk-0.webp');kepre(1,k,true);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);ker()};
 
   let W=0,H=0,P=1,d=null,lat=true,fut=0,utolso=0,all=false,elt=0,kodja=null;
-  const A={x:null,y:null,e:0,ec:0,T:sotet?1:0,l:null,c:0,g:0,p:0,N:0,k:0};  // c: ahol a görgetés tart, g: ahol a kép (érintésen egy leheletnyit simítva); p: a fény útja; N: a név, k: a kód jelenléte
-  const J={megy:false,t0:0,kesz:!mozog};                                   // a nyitójelenet órája
+  const A={x:null,y:null,e:0,ec:0,fel:0,T:sotet?1:0,l:null,c:0,g:0,p:0,N:0,k:0};  // c: ahol a görgetés tart, g: ahol a kép (érintésen egy leheletnyit simítva); p: a fény útja; N: a név, k: a kód jelenléte
+  const J={megy:false,t0:0,kesz:!mozog,nyug:0,ujra:0};                     // a nyitójelenet órája; mióta nem nyúltak hozzá, és mikor indult újra a fény
   // ha a gép nem bírja, kevesebb képponttal rajzolunk; ha ez nem segít (pl. 30 képes takarékos mód), visszaállunk
   const fok={q:1,n:0,o:0,elozo:0,kesz:false};
   const merj=ms=>{
@@ -155,24 +157,28 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
     if(J.megy){
       const t=most-(J.t0||=most);A.N=Math.min(1,A.N+dt/500);
       if(A.g>0||J.siet)A.p+=(1.001-A.p)*s(170);else A.p=Math.max(A.p,t<UT?lep(t/UT)*.35+sima(t/UT)*.65:1);
-      if(A.p>.9)tm.classList.add('be');
+      if(A.p>.9&&!A.g)tm?.classList.add('be');
       if(A.p>=1){A.p=1;J.megy=false;J.kesz=true;kiirva?.()}
     }else if(d)A.N=Math.min(1,A.N+dt/500);
     // görgetés: a név útja, a mondat jelenléte, a pont nyílása
     const ut=mozog?koz(A.g,...FEL):1,f=.3*ut+.7*sima(ut),z=mozog&&A.k?koz(A.g,...NYIT):0,zz=sima(z),G=sima(koz(f,.35,1)),nevben=!!d&&f<1;
     const lb=!nevben&&(J.kesz||A.g>0);if(A.lb!==lb){A.lb=lb;logoban?.(lb)}
+    // aki a névnél marad és nem nyúl semmihez, annak a fény egyszer még végigfut rajta: előbb kicsit elhalványul, aztán jön
+    if(d&&J.kesz&&A.g===0&&J.ujra>=0){J.nyug||=most;if(!J.ujra&&most-J.nyug>NYUGI)J.ujra=most}
+    const uj=J.ujra>0?(most-J.ujra-550)/UT:-1;if(J.ujra>0&&(uj>1||A.g>0))J.ujra=-1;
+    A.fel+=((J.ujra>0?1:0)-A.fel)*s(J.ujra>0?190:420);
     // a lámpa: a néven végigmegy, aztán fölötte lebeg, görgetésre a mondat mögé ül; az egeret követi
     A.e+=(A.ec-A.e)*s(260);let c;
-    if(J.megy)c=[W*(A.p*1.12-.06),n0.y+H*(.16*A.p-.24)];
+    if(J.megy||J.ujra>0){const q=J.megy?A.p:uj<=0?0:lep(uj)*.35+sima(uj)*.65;c=[W*(q*1.12-.06),n0.y+H*(.16*q-.24)]}
     else{const x=W*(.5+.15*Math.sin(elt/4100)),y=(n0?.y??H/2)-H*.10*(1-G)+(M.y-(n0?.y??H/2))*G+H*(.03+.06*G)*Math.cos(elt/5300);c=[x+((A.x??x)-x)*A.e,y+((A.y??y)-y)*A.e]}
-    if(!A.l||!mozog)A.l=[...c];const ta=J.megy?90:A.e>.5?110:950;for(const i of[0,1])A.l[i]+=(c[i]-A.l[i])*s(ta);
+    if(!A.l||!mozog)A.l=[...c];const ta=J.megy||J.ujra>0?90:A.e>.5?110:950;for(const i of[0,1])A.l[i]+=(c[i]-A.l[i])*s(ta);
     // a név
     const nagy=Math.max(W,H)*.40;
     if(nevben&&A.N>0){
       const lg=(a,b)=>(a**.4*(1-f)+b**.4*f)**2.5,w=lg(n0.w,n1.w),h=lg(n0.h,n1.h),u=(w-n1.w)/(n0.w-n1.w),x=n1.x+(n0.x-n1.x)*u,y=n1.y+(n0.y-n1.y)*u,o=Math.min(n0.w,n0.h),vg=koz(A.p,.62,.92);
       gl.uniform2f(U.uC,x*P,y*P);gl.uniform2f(U.uS,w*P,h*P);gl.uniform1f(U.uF,sima(koz(f,.30,.90)));
-      gl.uniform1f(U.uA,.12+(A.T>.5?.88:.62)*sima(vg));gl.uniform3f(U.uL,A.l[0]*P,A.l[1]*P,o*.52*P);gl.uniform1f(U.uD,(o*(.95+.5*vg)*(1-G)+nagy*G)*P);
-      const a=n0.tm,b=n1.tm,mm=lg(a[2],b[2]),e=i=>(a[i]+(b[i]-a[i])*f)*mm;tm.style.transform=`translate(${x+w*n0.iw/n0.w/2+e(0)}px,${y-h*n0.ih/n0.h/2+e(1)}px) scale(${mm/100})`;
+      gl.uniform1f(U.uA,.12+(A.T>.5?.88:.62)*sima(vg)*(1-.80*A.fel));gl.uniform3f(U.uL,A.l[0]*P,A.l[1]*P,o*.52*P);gl.uniform1f(U.uD,(o*(.95+.5*vg)*(1-G)+nagy*G)*P);
+      const a=n0.tm,b=n1.tm,mm=lg(a[2],b[2]),e=i=>(a[i]+(b[i]-a[i])*f)*mm;if(tm)tm.style.transform=`translate(${x+w*n0.iw/n0.w/2+e(0)}px,${y-h*n0.ih/n0.h/2+e(1)}px) scale(${mm/100})`;
     }else{gl.uniform3f(U.uL,A.l[0]*P,A.l[1]*P,1);gl.uniform1f(U.uD,nagy*P)}
     gl.uniform1f(U.uN,nevben?A.N:0);gl.uniform1f(U.uG,.036+.054*G);gl.uniform1f(U.uP,P);
     gl.uniform2f(U.uR,v.width,v.height);gl.uniform1f(U.T,A.T);
@@ -185,7 +191,7 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
       gl.uniform1f(U.uE,Math.min(R*.46,perem)*P);gl.uniform1f(U.uH,1-sima(koz(na,1.5,4.2)));gl.uniform1f(U.uZ,sima(koz(zz,.7,1)));
     }
     // a mondat a név helyére jön; a gomb és a kis szöveg az első közelítésre elhalványul
-    if(mozog&&A.jel!==A.g){A.jel=A.g;tm.style.transition=A.g>0?'none':'';tm.classList.toggle('be',nevben&&A.p>.9);
+    if(mozog&&A.jel!==A.g){A.jel=A.g;if(tm){tm.style.transition=A.g>0?'none':'';tm.classList.toggle('be',nevben&&A.p>.9)}
       [cim,...szoveg].forEach((e,i)=>{const o=sima(koz(f,.50+.09*i,.84+.08*i)),b=i?o*(1-koz(zz,0,.14)):o*(1-sima(koz(na,2.2,9)));
         e.style.opacity=b;e.style.visibility=b>0?'visible':'hidden';e.style.translate=o<1?`0 ${(1-o)*28}px`:'none'});
       // a kamera a mondat pontjába közelít: a mondat vele nő és kiúszik a képből; a pont helyén a csepp látszik
@@ -197,7 +203,9 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
   }
   const ker=()=>{if(!fut&&lat&&!all)fut=requestAnimationFrame(kep)};
   new ResizeObserver(()=>{hely();ker()}).observe(v);
-  new IntersectionObserver(e=>{lat=e[0].isIntersecting;utolso=0;ker()}).observe(v);
+  // aki a fény közben egy lendülettel továbbment, annak a jelenet lezárul, hogy a fejléc biztosan megjöjjön
+  const vegez=()=>{J.megy=false;J.kesz=true;A.p=1;kiirva?.();A.lb=true;logoban?.(true)};
+  new IntersectionObserver(e=>{lat=e[0].isIntersecting;utolso=0;if(!lat&&!J.kesz)vegez();ker()}).observe(v);
   v.addEventListener('webglcontextlost',e=>{e.preventDefault();d=null;A.k=0;v.classList.remove('kesz');logoban?.(true)});
   hely();
   return{
@@ -207,13 +215,14 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
       const uj=await domborzat('kettostudio','Unique',660,620,{koz:.016});
       await Promise.race([tukor(),new Promise(r=>setTimeout(r,900))]).catch(()=>{});
       d=uj;gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,d.S,d.M,0,gl.RGBA,gl.FLOAT,d.T);gl.uniform2f(U.m,d.S,d.M);hely();
-      if(jelenet&&A.c<=0){J.t0=0;J.megy=true}else{A.p=1;J.kesz=true;kiirva?.()}
+      if(jelenet&&A.c<=0){J.t0=0;J.megy=true}else if(!lat)vegez();else{A.p=1;J.kesz=true;kiirva?.()}
       A.jel=null;ker();
     },
     siess(){J.siet=true},                                                  // aki kattint vagy billentyűt nyom, annak a jelenet gyorsan a végére ér
-    async keszul(){kodja??=tolt(`img/kod-${innerWidth<900?0:1}.webp`).then(k=>{kepre(2,k);A.k=1;A.jel=null;ker()}).catch(e=>{kodja=null;throw e});return kodja},
+    async keszul(){kodja??=tolt(`${KEP}kod-${innerWidth<900?0:1}.webp`).then(k=>{kepre(2,k);A.k=1;A.jel=null;ker()}).catch(e=>{kodja=null;throw e});return kodja},
     halad(g){if(g!==A.c){A.c=g;ker()}},
-    eger(x,y){A.x=x;A.y=y;A.ec=1;ker()},
+    zar(q){this.halad(NYIT[1]-(NYIT[1]-NYIT[0])*q)},                       // 0: nyitva, a kód betölti a képet; 1: visszazárult a pontba
+    eger(x,y){A.x=x;A.y=y;A.ec=1;if(!J.ujra)J.nyug=0;ker()},
     elment(){A.ec=0;ker()},
     tema(s){A.T=s?1:0;if(lat){cancelAnimationFrame(fut);kep(performance.now())}},
     allj(b){all=b;utolso=0;if(b){cancelAnimationFrame(fut);fut=0}else ker()},

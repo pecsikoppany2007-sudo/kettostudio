@@ -1,7 +1,7 @@
-"""A kettostudio™ név valódi tárgyakon (látványterv). Futtatás: python3 marka-kepek.py <forrásmappa>
+"""A kettostudio™ neve és jele (a kinyíló pont) valódi tárgyakon (látványterv). Futtatás: python3 marka-kepek.py <forrásmappa>
 A tárgyak fotói: Unsplash, ingyenes licenc (images.unsplash.com/photo-<azonosító>):
   megallo 1635873432087-50eba4c4392d, boritek 1582567257180-eff71017288d,
-  cimke 1655105742471-cca7195b12da, kartya 1628891439478-c613e85af7d6
+  kartya 1628891439478-c613e85af7d6
 A név betűje: Unique (Rajesh Rajput), a fájl változtatás nélkül: fonts/Unique-VF.ttf"""
 import sys
 import numpy as np
@@ -19,11 +19,6 @@ def szo(d,x,y,t,f,koz,fel):                      # y: alapvonal
 NEV='kettostudio'
 def hossz(px,s=700,koz=-.012):
     d=ImageDraw.Draw(Image.new('L',(8,8)));return szo(d,0,0,NEV,betu(px,s),koz*px,0)
-def egysor(w,h,cx,cy,px,tm=True,s=700):          # „kettostudio™”, fehér a feketén
-    im=Image.new('L',(w,h));d=ImageDraw.Draw(im);l=hossz(px,s);y=cy+.33*px
-    x=szo(d,cx-l/2,y,NEV,betu(px,s),-.012*px,255)
-    if tm:d.text((x+.02*px,y-.08*px),'™',font=betu(round(px*.88),540),fill=255,anchor='ls')
-    return im
 def jel(w,h,cx,cy,px):
     im=Image.new('L',(w,h));ImageDraw.Draw(im).text((cx,cy+.353*px),'2',font=betu(px),fill=255,anchor='ms');return im
 def raver(meret,lap,sarok):
@@ -80,15 +75,13 @@ if kell('boritek'):
     a=l*1.12;arny=nd.gaussian_filter(np.roll(p,(5,3),(0,1)),4)*(1-p);a=a*(1-.5*arny[...,None])
     a=a*(1-p[...,None])+p[...,None]*fol[...,None]*np.array([.97,.985,1.])
     ment(gorbe(a,.96,1.),'boritek',(1,1900),(0,900),q=76)
-if kell('cimke'):
-    a=nyit('E0',(200,130,3860,2570));H,W=a.shape[:2];k=lambda x,y:(x*2.64+800-200,y*2.64+600-130)
-    S=[k(135,342),k(518,123),k(678,245),k(293,473)]
-    lap=egysor(2200,1000,930,520,610);p=nd.gaussian_filter(raver((W,H),lap,S),.7)
-    a=szurke(a,.85);a=a*(1-p[...,None]*.93)
-    ment(gorbe(a,1.02,1.08),'cimke',(1,2300),(0,1000),q=60)
-if kell('kartya'):
+if kell('kartya'):                               # a jelünk: egyetlen kerek nyílás a kártyán, amin át lehet látni
     a=nyit('D0',(0,0,4000,2667));H,W=a.shape[:2];k=lambda x,y:(x*4.061,y*4.061)
     S=[k(292,215),k(745,152),k(775,408),k(329,473)]
-    lap=egysor(1800,1040,900,520,380);p=nd.gaussian_filter(raver((W,H),lap,S),.8)
-    l=szurke(a,.92);a=l*(1-p[...,None])+p[...,None]*(.90+.25*(nd.gaussian_filter(l[...,:1],(40,40,0))-.1))
-    ment(gorbe(a,1.12,1.05),'kartya',(1,2300),(0,1000),q=76)
+    lap=Image.new('L',(1800,1040));ImageDraw.Draw(lap).ellipse((900-168,520-168,900+168,520+168),fill=255)
+    p=raver((W,H),lap,S);hat=np.roll(p,(-7,-9),(0,1));at=p*hat;fal=p*(1-hat)      # a lap vastagsága: a hátsó élen a nyílás kicsit arrébb van
+    l=szurke(a,.92);t=raver((W,H),Image.new('L',(1800,1040),255),S);ki=1-np.clip(nd.gaussian_filter(t,22)*3,0,1);ki[1500:,:2000]=0          # a kártya mögötti fal: a körülötte lévő háttérből
+    g=lambda x:nd.gaussian_filter(x,150);fg=np.stack([g(l[...,c]*ki) for c in range(3)],2)/np.maximum(g(ki),1e-4)[...,None]
+    zaj=np.random.default_rng(3).normal(0,.006,(H,W,1)).astype(np.float32)
+    a=l*(1-p[...,None])+at[...,None]*(fg+zaj)*.985+fal[...,None]*np.array([.30,.30,.31])
+    ment(gorbe(a,1.12,1.05),'kartya',(1,2300),(0,1000),q=78)

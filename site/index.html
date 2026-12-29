@@ -7,6 +7,7 @@
 <meta name="description" content="Kétfős stúdió Sopronban. Egyedi weboldalakat tervezünk és építünk.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#09090a">
+<link rel="alternate" hreflang="en" href="en/index.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/Unique-VF.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/stilus.css">
@@ -19,7 +20,7 @@
   <a class="logo" href="#eleje" data-cel="eleje" aria-label="kettostudio, vissza az elejére"><span aria-hidden="true">kettostudio<i>™</i></span></a>
   <button class="kapszula" type="button" aria-expanded="false" aria-controls="kontakt"><span class="valt"><span>kapcsolat</span><span aria-hidden="true">bezárás</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button>
   <div class="jobbra">
-    <button class="hanggomb" type="button" aria-pressed="true" aria-label="hang"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="hm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path fill="#fff" d="M0 0h24v24H0z"/><path class="vonal" stroke="#000" stroke-width="5" d="M4 20 20.5 3.5"/></mask><g mask="url(#hm)"><path class="test" d="M2.6 9.1h3.9L12 4.6v14.8l-5.5-4.5H2.6z"/><path class="hu" d="M15.3 9.1a4.1 4.1 0 0 1 0 5.8"/><path class="hu" d="M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></g><path class="vonal" d="M4 20 20.5 3.5"/></svg></button>
+    <button class="hanggomb" type="button" aria-pressed="false" aria-label="hang"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="hm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path fill="#fff" d="M0 0h24v24H0z"/><path class="vonal" stroke="#000" stroke-width="5" d="M4 20 20.5 3.5"/></mask><g mask="url(#hm)"><path class="test" d="M2.6 9.1h3.9L12 4.6v14.8l-5.5-4.5H2.6z"/><path class="hu" d="M15.3 9.1a4.1 4.1 0 0 1 0 5.8"/><path class="hu" d="M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></g><path class="vonal" d="M4 20 20.5 3.5"/></svg></button>
     <button class="valto" type="button" aria-pressed="true" aria-label="sötét mód"><i></i></button>
     <button class="menugomb" type="button" aria-expanded="false" aria-controls="menu" aria-label="menü"><i></i><i></i></button>
   </div>
@@ -35,6 +36,7 @@
     <li><a href="#rolunk" data-cel="rolunk">rólunk</a></li>
     <li><a href="#menet" data-cel="menet">hogyan dolgozunk</a></li>
     <li><a href="#kontakt" data-kontakt>kapcsolat</a></li>
+    <li class="nyelv"><a href="en/index.html" lang="en" hreflang="en">in english</a></li>
   </ul>
 </nav>
 
@@ -51,7 +53,7 @@
         <label><input type="radio" name="hogyan" value="telefon">telefonon</label>
         <label><input type="radio" name="hogyan" value="email">e-mailben</label>
       </fieldset>
-      <div class="sz also"><button class="gomb" type="submit"><span class="valt"><span>küldés</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button><p role="status"></p></div>
+      <div class="sz also"><button class="gomb" type="submit"><span class="valt"><span>küldés</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button><p role="status" data-szoveg="Ez még előnézet, az üzenet nem megy el."></p></div>
     </form>
   </div>
 </section>
@@ -63,7 +65,7 @@
     <span class="tm" aria-hidden="true">™</span>
     <div class="mondat">
       <h1 class="t96">Ilyen is lehet egy weboldal.</h1>
-      <p class="t21 halk">Ketten fejlesztjük mindegyiket, <b>nulláról, új módszerekkel és új technológiával.</b></p>
+      <p class="t21 halk">Ketten építjük mindegyiket, <b>üres lappal kezdve.</b></p>
       <a class="gomb" href="#munkak" data-cel="munkak"><span class="valt"><span>munkáink</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></a>
     </div>
   </div>
@@ -72,11 +74,17 @@
 <div class="lap">
 <span class="perem" aria-hidden="true"></span>
 
+<!-- az ajánlat: rögtön a nyitás után, egyetlen mondatban -->
+<section class="igeret" aria-label="Az ajánlatunk">
+  <p class="t48 jon">Egy héten belül megmutatjuk az első változatot, mielőtt bármit fizetne.</p>
+  <button class="gomb jon" type="button" data-kontakt><span class="valt"><span>írjon nekünk</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button>
+</section>
+
 <section class="mit" id="mit">
   <canvas class="dombor d1" aria-hidden="true"></canvas>
   <header class="kozep">
     <h2 class="t96 jon">Ezt csináljuk.</h2>
-    <p class="t21 halk jon"><b>Megtervezzük, megírjuk és felépítjük.</b> Az elejétől a végéig ketten csináljuk, így mindig azzal beszél, <b>aki dolgozik rajta.</b></p>
+    <p class="t21 halk jon"><b>Megtervezzük, megírjuk és felépítjük.</b> Így mindig azzal beszél, <b>aki dolgozik rajta.</b></p>
   </header>
   <div class="ketto">
     <div class="keret" data-n="0" aria-hidden="true">
@@ -86,7 +94,7 @@
       <img src="img/kepernyok-1.webp" srcset="img/kepernyok-0.webp 760w, img/kepernyok-1.webp 1600w" sizes="42vw" width="1600" height="1600" alt="" loading="lazy" decoding="async">
     </div>
     <ol class="lista">
-      <li><figure><img src="img/terv-1.webp" srcset="img/terv-0.webp 760w, img/terv-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Kéz egy weboldal tervét rajzolja" loading="lazy" decoding="async"></figure><h3 class="t96">Terv.</h3><p class="t21 halk"><b>Üres lapról indulunk.</b> A formát az Ön helye és a története adja.</p></li>
+      <li><figure><img src="img/terv-1.webp" srcset="img/terv-0.webp 760w, img/terv-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Kéz egy weboldal tervét rajzolja" loading="lazy" decoding="async"></figure><h3 class="t96">Terv.</h3><p class="t21 halk"><b>Először papíron.</b> A formát az Ön helye és a története adja.</p></li>
       <li><figure><img src="img/szoveg-1.webp" srcset="img/szoveg-0.webp 760w, img/szoveg-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Nagy fehér betűk szürke felületen" loading="lazy" decoding="async"></figure><h3 class="t96">Szöveg.</h3><p class="t21 halk"><b>A szöveget is mi írjuk,</b> magyarul, németül vagy angolul.</p></li>
       <li><figure><img src="img/css-1.webp" srcset="img/css-0.webp 760w, img/css-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Kód egy sötét képernyőn, közelről" loading="lazy" decoding="async"></figure><h3 class="t96">Kód.</h3><p class="t21 halk"><b>Saját kóddal építjük.</b> Ezért fér bele fény, mélység és hang is, és közben a görgetés sem akad.</p></li>
       <li><figure><img src="img/kepernyok-1.webp" srcset="img/kepernyok-0.webp 760w, img/kepernyok-1.webp 1600w" sizes="92vw" width="1600" height="1600" alt="Táblagép és telefon napfényben, mindkettőn ugyanaz az oldal" loading="lazy" decoding="async"></figure><h3 class="t96">Képernyők.</h3><p class="t21 halk">A legtöbben telefonról nyitják meg. <b>Ott ugyanazt kapják,</b> mint a nagy képernyőn.</p></li>
@@ -97,28 +105,31 @@
 <section class="munkak" id="munkak" aria-labelledby="munkak-cim">
   <h2 class="t48 jon" id="munkak-cim">Néhány munkánk.</h2>
   <ul class="galeria" tabindex="0" aria-label="Munkák, oldalra lapozható">
-    <li><figure><picture><source media="(max-width:760px)" srcset="img/m1a-0.webp 760w, img/m1a-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g1a-1.webp" srcset="img/g1a-0.webp 1300w, img/g1a-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Laptop sötétben, a képernyőjén egy weboldal" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="img/m1b-0.webp 760w, img/m1b-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g1b-1.webp" srcset="img/g1b-0.webp 1300w, img/g1b-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Ezüst laptop billentyűzete" loading="lazy" decoding="async"></picture><figcaption class="t28">Első munka. <span>Minta.</span></figcaption></figure></li>
-    <li class="vil"><figure><picture><source media="(max-width:760px)" srcset="img/m2a-0.webp 760w, img/m2a-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g2a-1.webp" srcset="img/g2a-0.webp 1300w, img/g2a-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Telefon, rajta egy weboldal" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="img/m2b-0.webp 760w, img/m2b-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g2b-1.webp" srcset="img/g2b-0.webp 1300w, img/g2b-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Fehér billentyűzet és egér" loading="lazy" decoding="async"></picture><figcaption class="t28">Második munka. <span>Minta.</span></figcaption></figure></li>
-    <li class="vil"><figure><picture><source media="(max-width:760px)" srcset="img/m3a-0.webp 760w, img/m3a-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g3a-1.webp" srcset="img/g3a-0.webp 1300w, img/g3a-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Asztali gép fehér falnál, a képernyőjén egy weboldal" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="img/m3b-0.webp 760w, img/m3b-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g3b-1.webp" srcset="img/g3b-0.webp 1300w, img/g3b-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="A 2-es billentyű közelről" loading="lazy" decoding="async"></picture><figcaption class="t28">Harmadik munka. <span>Minta.</span></figcaption></figure></li>
+    <li><figure><picture><source media="(max-width:760px)" srcset="img/m1a-0.webp 760w, img/m1a-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g1a-1.webp" srcset="img/g1a-0.webp 1300w, img/g1a-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Laptop sötétben, a képernyőjén krómból való név" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="img/m1b-0.webp 760w, img/m1b-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g1b-1.webp" srcset="img/g1b-0.webp 1300w, img/g1b-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Krómból való betűk egészen közelről" loading="lazy" decoding="async"></picture><figcaption class="t28">Első munka. <span>Minta.</span></figcaption></figure></li>
+    <li class="vil"><figure><picture><source media="(max-width:760px)" srcset="img/m2a-0.webp 760w, img/m2a-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g2a-1.webp" srcset="img/g2a-0.webp 1300w, img/g2a-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Telefon, rajta egy weboldal nyitómondata" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="img/m2b-0.webp 760w, img/m2b-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g2b-1.webp" srcset="img/g2b-0.webp 1300w, img/g2b-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Üvegcsepp egy mondat végén, közelről" loading="lazy" decoding="async"></picture><figcaption class="t28">Második munka. <span>Minta.</span></figcaption></figure></li>
+    <li class="vil"><figure><picture><source media="(max-width:760px)" srcset="img/m3a-0.webp 760w, img/m3a-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g3a-1.webp" srcset="img/g3a-0.webp 1300w, img/g3a-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Asztali gép fehér falnál, a képernyőjén üveglencse nyílik ki, mögötte kód" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="img/m3b-0.webp 760w, img/m3b-1.webp 1600w" sizes="92vw" width="1600" height="1720"><img src="img/g3b-1.webp" srcset="img/g3b-0.webp 1300w, img/g3b-1.webp 2600w" sizes="min(1260px,94vw)" width="2600" height="1404" alt="Az üveglencse pereme közelről, rajta a kód színei" loading="lazy" decoding="async"></picture><figcaption class="t28">Harmadik munka. <span>Minta.</span></figcaption></figure></li>
     <li class="one"><canvas class="dombor d2" aria-hidden="true"></canvas><p class="t48">A következő<br>lehet az Öné.</p><button class="gomb" type="button" data-kontakt><span class="valt"><span>írjon nekünk</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button></li>
   </ul>
-  <div class="lapozo"><div role="group" aria-label="Lapozás"><button type="button" aria-label="1. kép"><i></i></button><button type="button" aria-label="2. kép"><i></i></button><button type="button" aria-label="3. kép"><i></i></button><button type="button" aria-label="4. kép"><i></i></button></div><button type="button" class="allj" aria-label="a lapozás megállítása"><i></i><i></i></button></div>
+  <div class="lapozo"><div role="group" aria-label="Lapozás"><button type="button" aria-label="1. kép"><i></i></button><button type="button" aria-label="2. kép"><i></i></button><button type="button" aria-label="3. kép"><i></i></button><button type="button" aria-label="4. kép"><i></i></button></div><button type="button" class="allj" aria-label="a lapozás megállítása" data-indit="a lapozás indítása"><i></i><i></i></button></div>
 </section>
 
 <section class="reszletek" id="precizitas">
   <header class="kozep">
     <p class="t21 halk jon">Betű. Szín. Mozgás. Hangulat.</p>
     <h2 class="t96 jon">Precizitás.</h2>
-    <p class="t21 halk jon"><b>Minden helynél újra kitaláljuk.</b> Ez itt egy kitalált vendéglő valódi oldala. <b>Állítsa át,</b> és figyelje, mennyire más hely lesz belőle.</p>
+    <p class="t21 halk jon"><b>Minden helynél újra kitaláljuk.</b> Ez egy kitalált vendéglő oldala. <b>Írja be a saját helye nevét,</b> állítsa át, és nézze meg az Önét.</p>
   </header>
   <div class="szinpad jon">
+    <div class="bal">
+    <label class="neve"><span>A helye neve</span><input type="text" maxlength="24" placeholder="Négy szék" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
     <ul class="valaszt">
-      <li class="akt" data-r="betu"><button type="button" class="nyito-gomb" aria-expanded="true" aria-controls="r-betu"><i aria-hidden="true"></i>Betű</button><div class="reszl" id="r-betu"><div><p class="t17">Ebből derül ki, <b>milyen helyre érkeztek,</b> mielőtt egy szót is elolvasnának.</p><div class="opcio" role="group" aria-label="betu"><button type="button" data-o="betu" data-v="0" aria-pressed="true">Talpas</button><button type="button" data-o="betu" data-v="1" aria-pressed="false">Keskeny</button><button type="button" data-o="betu" data-v="2" aria-pressed="false">Széles</button><button type="button" data-o="betu" data-v="3" aria-pressed="false">Finom</button></div></div></div></li>
-      <li data-r="szin"><button type="button" class="nyito-gomb" aria-expanded="false" aria-controls="r-szin"><i aria-hidden="true"></i>Szín</button><div class="reszl" id="r-szin"><div><p class="t17"><b>Az Ön falaiból, étlapjából vagy cégtáblájából</b> vesszük.</p><div class="opcio" role="group" aria-label="szin"><button type="button" data-o="szin" data-v="0" aria-pressed="true"><i></i><span class="rejt">bordó</span></button><button type="button" data-o="szin" data-v="1" aria-pressed="false"><i></i><span class="rejt">homok</span></button><button type="button" data-o="szin" data-v="2" aria-pressed="false"><i></i><span class="rejt">olíva</span></button><button type="button" data-o="szin" data-v="3" aria-pressed="false"><i></i><span class="rejt">kék</span></button></div></div></div></li>
-      <li data-r="mozgas"><button type="button" class="nyito-gomb" aria-expanded="false" aria-controls="r-mozgas"><i aria-hidden="true"></i>Mozgás</button><div class="reszl" id="r-mozgas"><div><p class="t17"><b>Annyi, amennyi jólesik.</b> Telefonon is ugyanilyen sima.</p><div class="opcio" role="group" aria-label="mozgas"><button type="button" data-o="mozgas" data-v="0" aria-pressed="true">Nyugodt</button><button type="button" data-o="mozgas" data-v="1" aria-pressed="false">Kinyíló</button><button type="button" data-o="mozgas" data-v="2" aria-pressed="false">Betűnként</button></div></div></div></li>
+      <li class="akt" data-r="betu"><button type="button" class="nyito-gomb" aria-expanded="true" aria-controls="r-betu"><i aria-hidden="true"></i>Betű</button><div class="reszl" id="r-betu"><div><p class="t17">Ebből derül ki, <b>milyen helyre érkeztek,</b> mielőtt egy szót is elolvasnának.</p><div class="opcio" role="group" aria-label="betű"><button type="button" data-o="betu" data-v="0" aria-pressed="true">Talpas</button><button type="button" data-o="betu" data-v="1" aria-pressed="false">Keskeny</button><button type="button" data-o="betu" data-v="2" aria-pressed="false">Széles</button><button type="button" data-o="betu" data-v="3" aria-pressed="false">Finom</button></div></div></div></li>
+      <li data-r="szin"><button type="button" class="nyito-gomb" aria-expanded="false" aria-controls="r-szin"><i aria-hidden="true"></i>Szín</button><div class="reszl" id="r-szin"><div><p class="t17"><b>Az Ön falaiból, étlapjából vagy cégtáblájából</b> vesszük.</p><div class="opcio" role="group" aria-label="szín"><button type="button" data-o="szin" data-v="0" aria-pressed="true"><i></i><span class="rejt">bordó</span></button><button type="button" data-o="szin" data-v="1" aria-pressed="false"><i></i><span class="rejt">homok</span></button><button type="button" data-o="szin" data-v="2" aria-pressed="false"><i></i><span class="rejt">olíva</span></button><button type="button" data-o="szin" data-v="3" aria-pressed="false"><i></i><span class="rejt">kék</span></button></div></div></div></li>
+      <li data-r="mozgas"><button type="button" class="nyito-gomb" aria-expanded="false" aria-controls="r-mozgas"><i aria-hidden="true"></i>Mozgás</button><div class="reszl" id="r-mozgas"><div><p class="t17"><b>Annyi, amennyi jólesik.</b> Telefonon is ugyanilyen sima.</p><div class="opcio" role="group" aria-label="mozgás"><button type="button" data-o="mozgas" data-v="0" aria-pressed="true">Nyugodt</button><button type="button" data-o="mozgas" data-v="1" aria-pressed="false">Kinyíló</button><button type="button" data-o="mozgas" data-v="2" aria-pressed="false">Betűnként</button></div></div></div></li>
       <li data-r="hangulat"><button type="button" class="nyito-gomb" aria-expanded="false" aria-controls="r-hangulat"><i aria-hidden="true"></i>Hangulat</button><div class="reszl" id="r-hangulat"><div><p class="t17"><b>Délben világos, este lámpafényes.</b> Az oldal tudhatja, hány óra van.</p><div class="opcio" role="group" aria-label="hangulat"><button type="button" data-o="hangulat" data-v="0" aria-pressed="true">Nappal</button><button type="button" data-o="hangulat" data-v="1" aria-pressed="false">Este</button></div></div></div></li>
     </ul>
-    <div class="ablakhely"><div class="minta" data-betu="0" data-szin="0" data-hangulat="0" role="img" aria-label="Egy kitalált vendéglő, a Négy szék weboldala, a kiválasztott beállításokkal">
+    </div>
+    <div class="ablakhely"><div class="minta" data-betu="0" data-szin="0" data-hangulat="0" role="img" aria-label="Egy kitalált vendéglő weboldala: Négy szék, a kiválasztott beállításokkal">
       <div class="mkep"><img src="img/nap-1.webp" srcset="img/nap-0.webp 1100w, img/nap-1.webp 2200w" sizes="(max-width:760px) 170vw, 860px" width="2200" height="1300" alt="" loading="lazy" decoding="async"><img src="img/este-1.webp" srcset="img/este-0.webp 1100w, img/este-1.webp 2200w" sizes="(max-width:760px) 170vw, 860px" width="2200" height="1300" alt="" loading="lazy" decoding="async"></div>
       <div class="mfej"><b>Négy szék</b><span>étlap</span><span>borok</span><span>hol vagyunk</span></div>
       <div class="malj"><p class="mcim">Négy szék.</p><div><p class="msz"><span>Reggeli és ebéd nyolctól háromig, ablak mellett.</span><span>Vacsora és bor. Ötkor gyújtunk lámpát.</span></p><span class="mgomb">asztalfoglalás</span></div></div>
@@ -140,44 +151,52 @@
 
 <!-- Portrék: ha megjönnek a fotók, a két arc ide kerül. -->
 
-<section class="targyak" aria-label="A nevünk tárgyakon">
-  <figure class="cimke"><img src="img/cimke-1.webp" srcset="img/cimke-0.webp 1000w, img/cimke-1.webp 2300w" sizes="(max-width:760px) 100vw, 58vw" width="2300" height="1533" alt="Fehér ruhacímke szürke vásznon, rajta kettostudio" loading="lazy" decoding="async"></figure>
-  <figure class="boritek"><img src="img/boritek-1.webp" srcset="img/boritek-0.webp 900w, img/boritek-1.webp 1900w" sizes="(max-width:760px) 100vw, 42vw" width="1900" height="2375" alt="Fekete boríték ezüst 2-essel" loading="lazy" decoding="async"></figure>
-  <figure class="kartya2"><img src="img/kartya-1.webp" srcset="img/kartya-0.webp 1000w, img/kartya-1.webp 2300w" sizes="(max-width:760px) 100vw, 58vw" width="2300" height="1534" alt="Kézben tartott fekete névjegy, rajta kettostudio" loading="lazy" decoding="async"></figure>
+<section class="targyak" aria-label="A jelünk és a nevünk tárgyakon">
+  <figure class="kartya2"><img src="img/kartya-1.webp" srcset="img/kartya-0.webp 1000w, img/kartya-1.webp 2300w" sizes="(max-width:760px) 100vw, 65vw" width="2300" height="1534" alt="Kézben tartott fekete névjegy, a közepén egyetlen kerek nyílás" loading="lazy" decoding="async"></figure>
+  <figure class="boritek"><img src="img/boritek-1.webp" srcset="img/boritek-0.webp 900w, img/boritek-1.webp 1900w" sizes="(max-width:760px) 100vw, 35vw" width="1900" height="2375" alt="Fekete boríték ezüst 2-essel" loading="lazy" decoding="async"></figure>
   <figure class="megallo"><picture><source media="(max-aspect-ratio:95/100)" srcset="img/megalloall-1.webp" width="1500" height="2386"><img src="img/megallo-1.webp" srcset="img/megallo-0.webp 1700w, img/megallo-1.webp 3600w" sizes="max(100vw,167svh)" width="3600" height="2160" alt="Éjszakai villamosmegálló, a világító táblán kétszer a nevünk: vékonyan és vastagon" loading="lazy" decoding="async"></picture></figure>
+</section>
+
+<section class="valtozatok" id="valtozatok">
+  <header class="kozep">
+    <h2 class="t96 jon">Húsz változat.</h2>
+    <p class="t21 halk jon"><b>Ennyi készült ebből az oldalból,</b> mire ilyen lett.</p>
+  </header>
+  <div class="sor"><ul>
+    <li><img src="img/valt8-1.webp" srcset="img/valt8-0.webp 640w, img/valt8-1.webp 1280w" sizes="(max-width:760px) 66vw, 31vw" width="1280" height="800" alt="Fekete háttér, a név apró fénypontokból" loading="lazy" decoding="async"><span class="t28" aria-label="8. változat">8.</span></li>
+    <li><img src="img/valt12-1.webp" srcset="img/valt12-0.webp 640w, img/valt12-1.webp 1280w" sizes="(max-width:760px) 66vw, 31vw" width="1280" height="800" alt="Világos kőtér felülről, két sétáló emberrel" loading="lazy" decoding="async"><span class="t28" aria-label="12. változat">12.</span></li>
+    <li><img src="img/valt14-1.webp" srcset="img/valt14-0.webp 640w, img/valt14-1.webp 1280w" sizes="(max-width:760px) 66vw, 31vw" width="1280" height="800" alt="Kerek képkivágásban kód, mellette négy keskeny szó" loading="lazy" decoding="async"><span class="t28" aria-label="14. változat">14.</span></li>
+    <li><img src="img/valt17-1.webp" srcset="img/valt17-0.webp 640w, img/valt17-1.webp 1280w" sizes="(max-width:760px) 66vw, 31vw" width="1280" height="800" alt="Sötét billentyűzet fölött üvegből való kettes" loading="lazy" decoding="async"><span class="t28" aria-label="17. változat">17.</span></li>
+    <li><img src="img/valt20-1.webp" srcset="img/valt20-0.webp 640w, img/valt20-1.webp 1280w" sizes="(max-width:760px) 66vw, 31vw" width="1280" height="800" alt="A mostani nyitás: a mondat pontja üveglencsévé nő, mögötte kód" loading="lazy" decoding="async"><span class="t28" aria-label="20. változat, a mostani">20.</span></li>
+  </ul></div>
 </section>
 
 <section class="menet" id="menet">
   <canvas class="dombor d3" aria-hidden="true"></canvas>
   <h2 class="t48 jon">Így dolgozunk.</h2>
   <ol class="gombok">
-    <li><span class="szam" aria-hidden="true"><i>'</i>1</span><h3 class="t28">Beszélgetünk.</h3><p class="t17 halk">Felhívjuk, vagy elmegyünk Önhöz. Megnézzük a helyet, és ha kell, fotózunk is.</p></li>
-    <li><span class="szam" aria-hidden="true"><i>"</i>2</span><h3 class="t28">Első változat.</h3><p class="t17 halk">Egy héten belül küldünk egy linket, amit telefonon is megnézhet, mielőtt bármit fizetne.</p></li>
-    <li><span class="szam" aria-hidden="true"><i>+</i>3</span><h3 class="t28">Javítás.</h3><p class="t17 halk">Amit kér, átírjuk. 2 kör javítás benne van az árban.</p></li>
-    <li><span class="szam" aria-hidden="true"><i>!</i>4</span><h3 class="t28">Indulás.</h3><p class="t17 halk">Feltesszük a saját címére, és beállítjuk a Google-térképen is.</p></li>
+    <li><span class="szam" aria-hidden="true">1.</span><h3 class="t28">Beszélgetünk.</h3><p class="t17 halk">Felhívjuk, vagy elmegyünk Önhöz. Megnézzük a helyet, és ha kell, fotózunk is.</p></li>
+    <li><span class="szam" aria-hidden="true">2.</span><h3 class="t28">Első változat.</h3><p class="t17 halk">Egy héten belül küldünk egy linket. Megnézheti telefonon, a vendégei szemével.</p></li>
+    <li><span class="szam" aria-hidden="true">3.</span><h3 class="t28">Javítás.</h3><p class="t17 halk">Amit kér, átírjuk. 2 kör javítás benne van az árban.</p></li>
+    <li><span class="szam" aria-hidden="true">4.</span><h3 class="t28">Indulás.</h3><p class="t17 halk">Feltesszük a saját címére, és beállítjuk a Google-térképen is.</p></li>
   </ol>
 </section>
 
-<section class="veg">
-  <canvas class="dombor d4" aria-hidden="true"></canvas>
-  <h2 class="t96 jon">Dolgozzunk együtt.</h2>
-  <p class="t21 halk jon"><b>Egy héten belül</b> megmutatjuk az első változatot, mielőtt bármit fizetne.</p>
-  <button class="gomb" type="button" data-kontakt><span class="valt"><span>írjon nekünk</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button>
-</section>
+<span class="perem lent" aria-hidden="true"></span>
 </div>
-</main>
 
-<footer class="lab">
-  <p class="nev" role="img" aria-label="kettostudio"><span>k</span><span>e</span><span>t</span><span>t</span><span>o</span><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></p>
-  <ul>
-    <li><a href="#mit" data-cel="mit">mit csinálunk</a></li>
-    <li><a href="#munkak" data-cel="munkak">munkáink</a></li>
-    <li><a href="#rolunk" data-cel="rolunk">rólunk</a></li>
-    <li><a href="#menet" data-cel="menet">hogyan dolgozunk</a></li>
-    <li><a href="#kontakt" data-kontakt>kapcsolat</a></li>
-  </ul>
-  <p class="apro"><span>© 2026 kettostudio™, Sopron</span><span>mintaképek: Unsplash</span></p>
-</footer>
+<!-- a lezárás: a kód visszazárul abba a pontba, amiből az elején kinyílt -->
+<section class="zaro" id="vege">
+  <div class="pin">
+    <canvas aria-hidden="true"></canvas>
+    <div class="mondat">
+      <h2 class="t96">Dolgozzunk együtt.</h2>
+      <button class="gomb" type="button" data-kontakt><span class="valt"><span>írjon nekünk</span></span><span class="nyil" aria-hidden="true"><i>→</i><i>→</i></span></button>
+    </div>
+    <footer class="apro"><span>© 2026 kettostudio™, Sopron</span><span>fotók: Unsplash</span></footer>
+  </div>
+</section>
+</main>
 
 <script type="module" src="js/fo.js"></script>
 </body>
