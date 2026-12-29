@@ -81,6 +81,8 @@ PAR=[
 ('Kerek képkivágásban kód, mellette négy keskeny szó','Code in a round frame, four narrow words beside it'),
 ('Sötét billentyűzet fölött üvegből való kettes','A glass figure 2 above a dark keyboard'),
 ('A mostani nyitás: a mondat pontja üveglencsévé nő, mögötte kód','The current opening: the full stop grows into a glass lens with code behind it'),
+('data-cimke="Így épül fel az oldal" data-allj="megállítás" data-indit="lejátszás" data-ujra="lejátszás elölről" data-zar="bezárás"','data-cimke="How this page is built" data-allj="pause" data-indit="play" data-ujra="play from the start" data-zar="close"'),
+('nézze meg, hogyan épül fel','watch it being built'),
 ('aria-label="20. változat, a mostani"','aria-label="version 20, the current one"'),
 *[(f'aria-label="{i}. változat"',f'aria-label="version {i}"') for i in(8,12,14,17)],
 ('Így dolgozunk.','How we work.'),

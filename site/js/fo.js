@@ -221,6 +221,13 @@ if(!mozog||!allokep.matches)kozepen(sorok,i=>{keret.dataset.n=i;halk('asdf'[i],.
 if(!finom&&mozog){kozepen($$('.gombok li'),()=>halk(' ',.5),'-55% 0px -44%')}
 /* precizitás: a kis oldal, amit a látogató állít át */
 minta($('.szinpad'),{mozog,H,rezeg});
+/* így épül fel: csak akkor töltődik le, amikor már közel járnak a gombjához */
+const eg=$('.epito .gomb');
+new IntersectionObserver((l,io)=>{
+  if(!l[0].isIntersecting)return;io.disconnect();
+  import('./epul.js').then(m=>m.epul(eg,{nyito,mozog,hang:(k,e)=>halk(k,e),
+    elore(){lenis?.stop();N?.allj(true);Z?.allj(true)},utana(){lenis?.start();N?.allj(false);Z?.allj(false)}})).catch(e=>{console.warn(e);eg.parentElement.hidden=true});
+},{rootMargin:'150% 0px'}).observe(eg);
 /* a négy lépés egyszer sorban felvillan, a végén a 2-es marad világos */
 if(finom){
   const li=$$('.gombok li'),vilagit=n=>li.forEach((e,i)=>{e.classList.toggle('akt',i===n);e.classList.toggle('le',i===n)});

@@ -152,6 +152,7 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
   function kep(most){
     fut=0;if(!W||!M)return;
     if(utolso)merj(most-utolso);const dt=Math.min(50,most-(utolso||most-16));utolso=most;elt+=dt;const s=t=>1-Math.exp(-dt/t);
+    const Q=A.kezi;if(Q){A.N=1;A.p=Q.p;A.T=Q.T}                                             // kívülről állítva: a felépülés minden képe egy adott pillanat
     A.g+=lagy?(A.c-A.g)*s(lagy):A.c-A.g;if(Math.abs(A.c-A.g)<4e-5)A.g=A.c;
     // a nyitójelenet: a fény végigmegy a néven; aki közben görget, annak gyorsan a végére ér
     if(J.megy){
@@ -171,16 +172,17 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
     A.e+=(A.ec-A.e)*s(260);let c;
     if(J.megy||J.ujra>0){const q=J.megy?A.p:uj<=0?0:lep(uj)*.35+sima(uj)*.65;c=[W*(q*1.12-.06),n0.y+H*(.16*q-.24)]}
     else{const x=W*(.5+.15*Math.sin(elt/4100)),y=(n0?.y??H/2)-H*.10*(1-G)+(M.y-(n0?.y??H/2))*G+H*(.03+.06*G)*Math.cos(elt/5300);c=[x+((A.x??x)-x)*A.e,y+((A.y??y)-y)*A.e]}
-    if(!A.l||!mozog)A.l=[...c];const ta=J.megy||J.ujra>0?90:A.e>.5?110:950;for(const i of[0,1])A.l[i]+=(c[i]-A.l[i])*s(ta);
+    if(Q)A.l=[W*(Q.p*1.12-.06),n0?.y+H*(.16*Q.p-.24)];
+    if(!A.l||!mozog)A.l=[...c];const ta=J.megy||J.ujra>0?90:A.e>.5?110:950;if(!Q)for(const i of[0,1])A.l[i]+=(c[i]-A.l[i])*s(ta);
     // a név
     const nagy=Math.max(W,H)*.40;
     if(nevben&&A.N>0){
       const lg=(a,b)=>(a**.4*(1-f)+b**.4*f)**2.5,w=lg(n0.w,n1.w),h=lg(n0.h,n1.h),u=(w-n1.w)/(n0.w-n1.w),x=n1.x+(n0.x-n1.x)*u,y=n1.y+(n0.y-n1.y)*u,o=Math.min(n0.w,n0.h),vg=koz(A.p,.62,.92);
-      gl.uniform2f(U.uC,x*P,y*P);gl.uniform2f(U.uS,w*P,h*P);gl.uniform1f(U.uF,sima(koz(f,.30,.90)));
+      gl.uniform2f(U.uC,x*P,y*P);gl.uniform2f(U.uS,w*P,h*P);gl.uniform1f(U.uF,Q?Q.F:sima(koz(f,.30,.90)));
       gl.uniform1f(U.uA,.12+(A.T>.5?.88:.62)*sima(vg)*(1-.80*A.fel));gl.uniform3f(U.uL,A.l[0]*P,A.l[1]*P,o*.52*P);gl.uniform1f(U.uD,(o*(.95+.5*vg)*(1-G)+nagy*G)*P);
       const a=n0.tm,b=n1.tm,mm=lg(a[2],b[2]),e=i=>(a[i]+(b[i]-a[i])*f)*mm;if(tm)tm.style.transform=`translate(${x+w*n0.iw/n0.w/2+e(0)}px,${y-h*n0.ih/n0.h/2+e(1)}px) scale(${mm/100})`;
     }else{gl.uniform3f(U.uL,A.l[0]*P,A.l[1]*P,1);gl.uniform1f(U.uD,nagy*P)}
-    gl.uniform1f(U.uN,nevben?A.N:0);gl.uniform1f(U.uG,.036+.054*G);gl.uniform1f(U.uP,P);
+    gl.uniform1f(U.uN,nevben?A.N:0);gl.uniform1f(U.uG,Q?Q.G:.036+.054*G);gl.uniform1f(U.uP,P);
     gl.uniform2f(U.uR,v.width,v.height);gl.uniform1f(U.T,A.T);
     // az üvegcsepp: a pont méretéből arányosan nő, a végén a pereme is kívül van a képen
     const perem=Math.min(150,Math.max(W,H)*.12),R=z>0?M.pr*Math.exp(zz*Math.log((Math.hypot(W,H)/2+perem+8)/M.pr)):0,k=sima(koz(zz,0,.5)),ox=M.px+(W/2-M.px)*k,oy=M.py+(H/2-M.py)*k,na=R?R/M.pr:1;
@@ -199,7 +201,7 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
       cim.style.clipPath=z>0?M.lyuk:'';
     }
     gl.drawArrays(gl.TRIANGLES,0,3);v.classList.add('kesz');
-    if(lat&&!all&&(J.megy||A.g!==A.c||mozog&&z<1||d&&A.N<1))ker();else utolso=0;                                             // a kódban már minden áll, ott nem rajzolunk fölöslegesen
+    if(lat&&!all&&!Q&&(J.megy||A.g!==A.c||mozog&&z<1||d&&A.N<1))ker();else utolso=0;                                             // a kódban már minden áll, ott nem rajzolunk fölöslegesen
   }
   const ker=()=>{if(!fut&&lat&&!all)fut=requestAnimationFrame(kep)};
   new ResizeObserver(()=>{hely();ker()}).observe(v);
@@ -225,6 +227,10 @@ export function nyito(v,{sotet=true,mozog=true,lagy=0,cim,tm,logo,szoveg,kiirva,
     eger(x,y){A.x=x;A.y=y;A.ec=1;if(!J.ujra)J.nyug=0;ker()},
     elment(){A.ec=0;ker()},
     tema(s){A.T=s?1:0;if(lat){cancelAnimationFrame(fut);kep(performance.now())}},
+    allit(q){A.kezi=q;if(!q)A.T=1;ker()},
+    /* a név helye és a betűinek jobb széle, a vászon képpontjaiban */
+    nev(){if(!n0)return null;const c=celoz.c;c.font='660 100px Unique';const m=c.measureText('kettostudio'),o=m.actualBoundingBoxLeft+m.actualBoundingBoxRight+16,b=n0.x-n0.iw/2;
+      return{x:n0.x,y:n0.y,w:n0.iw,h:n0.ih,betuk:[...'kettostudio'].map((_,i)=>b+n0.iw*(m.actualBoundingBoxLeft+c.measureText('kettostudio'.slice(0,i+1)).width+i*1.6+.8)/o)}},
     allj(b){all=b;utolso=0;if(b){cancelAnimationFrame(fut);fut=0}else ker()},
     ujramer(){hely();ker()},
     A,J
