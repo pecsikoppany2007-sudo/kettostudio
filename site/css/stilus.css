@@ -310,11 +310,11 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 [data-v="0"]{--a:#f1dfd2;--b:#651a2a}[data-v="1"]{--a:#e4cfa8;--b:#4a2c18}[data-v="2"]{--a:#e2e1c8;--b:#3f4a27}[data-v="3"]{--a:#dde4ea;--b:#1b3157}
 
 /* a minta: a méretei a saját szélességéhez igazodnak, mint egy valódi oldalon */
-@font-face{font-family:MTalpas;src:url(../fonts/minta-gloock-1.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MTalpas;src:url(../fonts/minta-gloock-1b.woff2) format("woff2");font-display:swap}
 @font-face{font-family:MTalpas;src:url(../fonts/minta-gloock-2.woff2) format("woff2");font-display:swap;unicode-range:U+150-151,U+170-171}
-@font-face{font-family:MSzeles;src:url(../fonts/minta-syne-1.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:MSzeles;src:url(../fonts/minta-syne-1b.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:MSzeles;src:url(../fonts/minta-syne-2.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+150-151,U+170-171}
-@font-face{font-family:MFinom;src:url(../fonts/minta-libre-caslon-display-1.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MFinom;src:url(../fonts/minta-libre-caslon-display-1b.woff2) format("woff2");font-display:swap}
 @font-face{font-family:MFinom;src:url(../fonts/minta-libre-caslon-display-2.woff2) format("woff2");font-display:swap;unicode-range:U+150-151,U+170-171}
 .ablakhely{height:100%;display:grid;place-items:center;min-width:0;container-type:size}
 .minta{--al:#f1dfd2;--ti:#5a1525;--go:#651a2a;--gs:#fbeee4;container-type:inline-size;position:relative;width:min(100cqw,100cqh*1.36);aspect-ratio:1.36;border-radius:22px;overflow:hidden;transform:translateZ(0);background:var(--al);color:var(--ti);transition:background .9s var(--sima),color .9s var(--sima);box-shadow:0 30px 80px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none}
