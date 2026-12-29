@@ -1,10 +1,24 @@
-/* A minta: egy kitalált vendéglő kis oldala. Betű, szín, mozgás, hangulat: a látogató állítja, az oldal azonnal átáll.
+/* A minta: egy kitalált vendéglő kis oldala. A látogató beírja a saját helye nevét, és onnantól az övé.
+   Betű, szín, mozgás, hangulat: ő állítja, az oldal azonnal átáll. A név csak a böngészőben él, sehová nem kerül.
    Amikor először odaérnek, egyszer magától végigmegy a négyen; az első érintéstől a látogatóé. */
 export function minta(sz,{mozog,H,rezeg}){
   const $=(s,e=sz)=>e.querySelector(s),$$=(s,e=sz)=>[...e.querySelectorAll(s)];
   const m=$('.minta'),li=$$('.valaszt li'),cim=$('.mcim'),kep=$('.mkep'),alj=$('.malj>div'),fej=$('.mfej');
-  cim.innerHTML=[...cim.textContent].map(b=>b===' '?' ':`<span class="b">${b}</span>`).join('');
-  const betuk=$$('.b',cim),KI='cubic-bezier(.19,1,.22,1)',SIMA='cubic-bezier(.45,0,.1,1)';
+  const mezo=$('.neve input'),ALAP=mezo.placeholder,CIMKE=m.getAttribute('aria-label');
+  let betuk=[];
+  /* a név a címben és a fejlécben; ha hosszabb, a cím épp annyival lesz kisebb, hogy kiférjen */
+  function nevez(){
+    const s=mezo.value.replace(/\s+/g,' ').trim()||ALAP;
+    cim.replaceChildren(...[...(/[.!?]$/.test(s)?s:s+'.')].map(b=>{if(b===' ')return b;const e=document.createElement('span');e.className='b';e.textContent=b;return e}));
+    betuk=$$('.b',cim);$('b',fej).textContent=s;fej.classList.toggle('hosszu',s.length>11);m.setAttribute('aria-label',CIMKE.replace(ALAP,s));
+    fer();
+  }
+  function fer(){
+    m.style.setProperty('--fer',1);
+    const all=getComputedStyle(alj.parentElement).display==='flex',hely=(all?m.clientWidth*.985-36:m.clientWidth*.555),w=cim.scrollWidth;
+    if(w>hely)m.style.setProperty('--fer',(hely/w).toFixed(4));
+  }
+  const KI='cubic-bezier(.19,1,.22,1)',SIMA='cubic-bezier(.45,0,.1,1)';
   function nyit(i){li.forEach((e,k)=>{e.classList.toggle('akt',k===i);$('.nyito-gomb',e).setAttribute('aria-expanded',k===i)})}
   /* a mozgás megmutatja magát: az oldal úgy érkezik meg, ahogy kérték */
   let megy=[];
@@ -31,6 +45,7 @@ export function minta(sz,{mozog,H,rezeg}){
     m.dataset[o]=v;
     $$(`[data-o="${o}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
     if(o==='mozgas')mozdul(+v);
+    if(o==='betu')requestAnimationFrame(fer);
     if(o==='betu'&&mozog)cim.animate([{opacity:0,transform:'translateY(14%)'},{opacity:1,transform:'none'}],{duration:700,easing:KI});
     if(o==='hangulat')H.hatter(!!kezzel&&+v===1&&H.szol);
   }
@@ -42,7 +57,11 @@ export function minta(sz,{mozog,H,rezeg}){
     orak=[[1500,()=>beallit('betu',1)],[3100,()=>beallit('betu',2)],[4700,()=>nyit(1)],[5500,()=>beallit('szin',2)],[7100,()=>beallit('szin',3)],
       [8700,()=>nyit(2)],[9500,()=>beallit('mozgas',1)],[12300,()=>nyit(3)],[13200,()=>beallit('hangulat',1)]].map(([t,f])=>setTimeout(f,t));
   }
-  for(const t of['pointerdown','keydown','focusin'])$('.valaszt').addEventListener(t,vege,{passive:true});
+  for(const t of['pointerdown','keydown','focusin'])$('.bal').addEventListener(t,vege,{passive:true});
+  mezo.addEventListener('input',nevez);
+  mezo.addEventListener('keydown',e=>{if(e.key==='Enter')mezo.blur()});
+  m.addEventListener('click',e=>{if(e.target.closest('.mcim,.mfej b'))mezo.focus({preventScroll:true})});
+  document.fonts.addEventListener?.('loadingdone',fer);new ResizeObserver(fer).observe(m);nevez();
   li.forEach((e,i)=>$('.nyito-gomb',e).addEventListener('click',()=>nyit(i)));
   $$('[data-o]').forEach(b=>b.addEventListener('click',()=>{beallit(b.dataset.o,b.dataset.v,true);rezeg()}));
   new IntersectionObserver(([e])=>{

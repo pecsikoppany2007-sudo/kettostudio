@@ -1,8 +1,7 @@
-"""A szakaszok képei (Unsplash, ingyenes licenc). Futtatás: python3 szakasz-kepek.py <forrásmappa> [alap|kepernyo|galeria|fal]
-alap: vágás, tónus, webp. fal: csak a két íróasztal, a falra festett felirattal. kepernyo: a saját oldalunk képe a fotókon lévő üres képernyőkre (s-*.png a forrásmappában).
+"""A szakaszok képei (Unsplash, ingyenes licenc). Futtatás: python3 szakasz-kepek.py <forrásmappa> [alap|kepernyo|galeria|fal ["első sor|második sor|harmadik sor" [-en]]]
+alap: vágás, tónus, webp. fal: csak a két íróasztal, a falra festett felirattal. kepernyo: a saját oldalunk képe a fotókon lévő üres képernyőkre (s-*.png a forrásmappában). galeria: a lapozó fekvő és közeli képei.
 Források (unsplash.com/photos, images.unsplash.com/photo-<azonosító>):
   terv 1698434156098-68e834638679, betu2 1774023446280-c7a4d3901fb3, css 1523437113738-bbd3cc89fb19,
-  ezust 1616560091035-863cdf9e23e6, feher 1721036469059-ab07e6bb6508, num 1562319926-4dbdecfa9962,
   mac 1785245560617-d1ece651e966, tel 1695973056909-67189edc1c9e, imac 1527443224154-c4a3942d3acf,
   ipad 1717996563514-e3519f9ef9f7, asztal 1735948055457-8d816fb80a87, fehera 1510887444248-1a565d543134"""
 import sys
@@ -26,9 +25,6 @@ if MIT=='alap':
     ment(szurke(N(nyit('terv'),900,0,3733),.9,1.05,1.),'terv',1600,760)
     ment(szurke(N(nyit('betu2'),0,2250,5600),1,1.),'szoveg',1600,760)
     ment(N(nyit('css'),0,0,3731),'css',1600,760)
-    ment(szurke(N(nyit('ezust'),500,0,3472,1.075),1,1.),'m1b',1600,760,72)
-    ment(szurke(N(nyit('feher'),0,1200,5600,1.075),1,1.02),'m2b',1600,760)
-    ment(szurke(N(nyit('num'),385,3080,3400,1.075),1,1.12,1.25),'m3b',1600,760,68)
     sys.exit()
 
 def folt(a,vil,k,cx,cy):
@@ -87,11 +83,11 @@ def falra(im,sorok,cx,y,szel,feher):
     else:p=(.035+.075*b*(1+(t-1)*1.6))[...,None]*np.array([1,1,1.04],np.float32)
     ki=im.copy();ki.paste(Image.fromarray((np.clip(a+(p-a)*k[...,None],0,1)*255+.5).astype(np.uint8)),(x0,y0));print('felirat',em,doboz);return ki
 
-if MIT=='galeria':                                                               # fekvő kártyák, a kepernyo lépés kész képeiből
+if MIT=='galeria':                                                               # fekvő kártyák, a kepernyo lépés kész képeiből; a párjuk közeli kép a saját nyitónkról (kepernyo.js k1-k3m)
     G=lambda im,x,y,w:im.crop((x,y,x+w,y+round(w*.54)));K=lambda n:Image.open(f'{F}/kesz-{n}.png').convert('RGB')
-    ment(G(K('mac'),0,780,5600),'g1a',2600,1300,84);ment(szurke(G(nyit('ezust'),0,300,5600),1,1.),'g1b',2600,1300,70)
-    ment(G(K('tel'),500,100,4600),'g2a',2600,1300,84);ment(szurke(G(nyit('feher'),0,2600,5600),1,1.02),'g2b',2600,1300,78)
-    ment(G(K('imac'),0,560,5600),'g3a',2600,1300,84);ment(szurke(G(nyit('num'),385,3300,3400),1,1.12,1.25),'g3b',2600,1300,66);sys.exit()
+    ment(G(K('mac'),0,780,5600),'g1a',2600,1300,84);ment(G(K('tel'),500,100,4600),'g2a',2600,1300,84);ment(G(K('imac'),0,560,5600),'g3a',2600,1300,84)
+    for i in '123':ment(L('k'+i),f'g{i}b',2600,1300,82);ment(L(f'k{i}m'),f'm{i}b',1600,760,82)
+    sys.exit()
 if MIT=='kepernyo':
     mac=kesz('mac',[('mac',1,120,.55,.4,.35,.10)])
     f=mac.crop((0,0,mac.width,260)).resize((mac.width,900),Image.BICUBIC)          # több levegő a gép fölé
@@ -102,17 +98,18 @@ if MIT=='kepernyo':
     ment(V(kesz('ipad',[('ipad',1,100,.49,.27,.55,0),('ipadtel',1,120,.72,.75,.3,0)],lambda i:szurke(i,.85)),1000,0,3735,1),'kepernyok',1600,760,84)
 
 SZO=sys.argv[3].split('|') if len(sys.argv)>3 else ['Ketten.','Nulláról.','Más szemmel.']   # soronként
+NYV=sys.argv[4] if len(sys.argv)>4 else ''                                         # az angol képek nevének vége: -en
 im=kesz('fehera',[('fehera',0,46,.5,.43,0,0)],lambda i:szurke(i,1));W,H=im.size
 def magasit(im,sor,meddig):                                                      # több fal a gép fölé: a legfelső sávot nyújtjuk
     f=im.crop((0,0,W,sor)).resize((W,meddig),Image.BICUBIC);z=np.random.default_rng(2).normal(0,2.2,(meddig,W,1))
     t=Image.new('RGB',(W,H+meddig-sor));t.paste(Image.fromarray(np.clip(np.asarray(f)+z,0,255).astype(np.uint8)),(0,0));t.paste(im.crop((0,sor,W,H)),(0,meddig));return t
-ment(falra(magasit(im,420,1120),SZO,2811,1560,1130,False),'feher',2900,1400,82)
-ment(falra(magasit(im,420,1320),SZO,2811,1790,1560,False).crop((2811-1240,120,2811+1240,120+3944)),'feherall',1500,800,82)
+ment(falra(magasit(im,420,1120),SZO,2811,1560,1130,False),'feher'+NYV,2900,1400,82)
+ment(falra(magasit(im,420,1320),SZO,2811,1790,1560,False).crop((2811-1240,120,2811+1240,120+3944)),'feherall'+NYV,1500,800,82)
 
 # ívelt képernyő a sötét asztalon: kézzel mért sarkok, a felső és alsó él enyhén ível
 im=szurke(nyit('asztal'),.55).filter(ImageFilter.GaussianBlur(1.6));W,H=im.size   # a sötét fal szemcséje csak a fájlt hizlalná
 x0,x1=2184,3476;yy,xx=np.mgrid[0:H,0:W];u=(xx-x0)/(x1-x0);iv=1-(2*u-1)**2
 m=(u>0)&(u<1)&(yy>1791-4*iv+0*u)&(yy<2334+9*u-14*iv)
 im=kitesz(im,L('asztal'),m,[(x0,1782),(x1,1782),(x1,2346),(x0,2336)],0,izzas=.55)
-ment(falra(im,SZO,2830,1575,1130,True),'asztal',2800,1400,70)
-ment(falra(im,SZO,2830,1610,1500,True).crop((2830-1174,0,2830+1174,H)),'asztalall',1500,800,72)
+ment(falra(im,SZO,2830,1575,1130,True),'asztal'+NYV,2800,1400,70)
+ment(falra(im,SZO,2830,1610,1500,True).crop((2830-1174,0,2830+1174,H)),'asztalall'+NYV,1500,800,72)

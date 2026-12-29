@@ -4,7 +4,7 @@ const tart=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage
 
 export function hang(){
   const Kor=window.AudioContext||window.webkitAudioContext;
-  let ac,fo,puf,HELY,csusz=0,be=tart('hang')!=='ki',utolso=0,szolnak=0,keszul,elozoFel=-1,elhal=0;
+  let ac,fo,puf,HELY,csusz=0,be=tart('hang')==='be',utolso=0,szolnak=0,keszul,elozoFel=-1,elhal=0;
   const figyelok=[],allapot=()=>figyelok.forEach(f=>f(ac?.state==='running'&&be));
   // betűhöz a saját gombja, minden máshoz (gombok, linkek) mindig ugyanaz a betű
   const gomb=k=>{k=k.toLowerCase();if(HELY[k]&&k!=='fel')return HELY[k];let h=7;for(const c of k)h=(h*31+c.charCodeAt(0)*137)%997;return HELY['asdfghjkl'[h%9]]};
@@ -47,7 +47,7 @@ export function hang(){
     hatKell=kell;clearTimeout(hatOra);
     if(!kell){if(hatFo){hatFo.gain.setTargetAtTime(0,ac.currentTime,.35);hatOra=setTimeout(()=>{hatForras?.stop();hatForras=null},1800)}return}
     if(!be||ac?.state!=='running')return;
-    try{hatPuf??=await fetch('js/este.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((r,x)=>ac.decodeAudioData(b,r,x)))}catch{return}
+    try{hatPuf??=await fetch(new URL('este.mp3',import.meta.url)).then(r=>r.arrayBuffer()).then(b=>new Promise((r,x)=>ac.decodeAudioData(b,r,x)))}catch{return}
     if(!hatKell)return;
     if(!hatFo){hatFo=ac.createGain();hatFo.gain.value=0;hatFo.connect(fo)}
     if(!hatForras){hatForras=ac.createBufferSource();hatForras.buffer=hatPuf;hatForras.loop=true;hatForras.loopStart=.2;hatForras.loopEnd=12.2;hatForras.connect(hatFo);hatForras.start(0,.2)}

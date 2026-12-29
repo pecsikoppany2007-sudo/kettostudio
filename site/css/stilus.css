@@ -1,5 +1,5 @@
 /* Minden szöveg az Apple méreteivel: Macen és iPhone-on a rendszer saját betűje (SF Pro), máshol az Inter, a nagybetűk magasságára hangolva.
-   A logó, a névfal és a nagy név Unique. */
+   A logó és a krómból való név Unique. */
 @font-face{font-family:InterA;src:url(../fonts/inter-1.woff2) format("woff2");font-weight:100 900;size-adjust:96.9%;font-display:swap}
 @font-face{font-family:InterA;src:url(../fonts/inter-2.woff2) format("woff2");font-weight:100 900;size-adjust:96.9%;font-display:swap;unicode-range:U+150-151,U+170-171}
 @font-face{font-family:Unique;src:url(../fonts/Unique-VF.ttf) format("truetype");font-weight:100 700;font-display:swap}
@@ -9,7 +9,6 @@
   --ki:cubic-bezier(.19,1,.22,1);--sima:cubic-bezier(.45,0,.1,1);
   --hat2:#fff;--sz:InterA,"Helvetica Neue",Arial,sans-serif;
   --tart:min(1260px,100vw - var(--m)*2);--szel:calc((100vw - var(--tart))/2);--koz:clamp(112px,11vw,176px);
-  --bw:max(119.5vw,192.5svh);--bh:calc(var(--bw)*.5195);--bal:0px;
 }
 [data-tema=sotet]{--hat:#09090a;--hat2:#1a1a1c;--rgb:245,245,247;--tinta:#f5f5f7;--halk:#8e8e93;--lap:24,24,27;--feny:.16;color-scheme:dark}
 
@@ -51,9 +50,9 @@ img,canvas{display:block;max-width:none}
 .fej>*{pointer-events:auto}
 /* lefelé görgetve a fejléc lebegő sávvá húzódik össze: a név, a „kapcsolat” és a jelek végig kéznél vannak */
 .fej{--sav:min(1026px,100vw - 20px);--be:calc((100vw - var(--sav))/2 + 24px - var(--m))}
-.fej::before{content:"";position:absolute;left:calc(50% - var(--sav)/2);width:var(--sav);top:8px;height:62px;border-radius:31px;z-index:-1;background:var(--hat2);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.1),0 10px 40px rgba(0,0,0,.16);opacity:0;scale:1.14 1;transition:opacity .45s,scale .9s var(--ki);pointer-events:none}
+.fej::before{content:"";position:absolute;left:calc(50% - var(--sav)/2);width:var(--sav);top:8px;height:62px;border-radius:31px;z-index:-1;background:var(--hat2);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.1),0 10px 40px rgba(0,0,0,.16);opacity:0;scale:1.14 1;transition:opacity .45s,scale .9s var(--ki),background-color .45s;pointer-events:none}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.fej::before{background:color-mix(in srgb,var(--hat2) 74%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)}}
-.fej.lent{transform:none}
+.fej.lent{transform:none}.fej.mer,.fej.mer *{transition:none!important}
 .fej.lent::before{opacity:1;scale:1}
 .fej.lent .logo{translate:var(--be) 2px}
 .fej.lent .jobbra{translate:calc(var(--be)*-1)}
@@ -116,8 +115,8 @@ img,canvas{display:block;max-width:none}
 
 /* a menüben a többi halványodik el, nem a kiválasztott hízik */
 .menu a{font-weight:600}
-.menu a,.lab li a{transition:opacity .35s}
-@media(hover:hover){.menu ul:has(a:hover) a:not(:hover),.lab ul:has(a:hover) a:not(:hover){opacity:.45}}
+.menu a{transition:opacity .35s}
+@media(hover:hover){.menu ul:has(a:hover) a:not(:hover){opacity:.45}}
 /* üvegpanelek: egyenes éllel csúsznak be, megérkezve leválnak a szélről és kerekre simulnak.
    Nincs saját színük: a mögöttük lévő oldal látszik át rajtuk, a peremen megtörve. */
 .fatyol{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity .6s var(--ki)}
@@ -150,7 +149,6 @@ img,canvas{display:block;max-width:none}
 .menu a{display:inline-block;letter-spacing:var(--l48);line-height:1.2;white-space:nowrap}
 .menu li{opacity:0;transform:translateX(46px);transition:opacity .4s,transform .4s}
 .menu.nyitva li{opacity:1;transform:none;transition:opacity .7s var(--d),transform 1s var(--ki) var(--d)}
-.kontakt-van .jel{opacity:0}
 .menu-van .fej{z-index:55}
 .menu-van .fej .jobbra{translate:-8px}.menu-van .fej .logo{translate:none}
 .menu-van .menugomb{translate:-1.5px}
@@ -177,43 +175,37 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 .mozog .lapka.nyitva h2,.mozog .lapka.nyitva form>*{opacity:1;translate:none;transition:opacity .7s var(--d),translate 1s var(--ki) var(--d),border-radius .6s var(--ki),background .5s,padding .6s var(--ki),box-shadow .4s,scale .35s var(--ki)}
 .kontakt-van :is(.menugomb,.valto,.hanggomb){opacity:.35;pointer-events:none}
 
-/* nyitó: billentyűzet, üveg 2-es, kód */
-.nyito{position:relative}
+/* nyitó: egyetlen lámpa a sötétben, a név, a mondat és a kód; a mondatot a görgetés hozza elő (nyito.js) */
+.nyito,.zaro{position:relative}
 .pin{position:relative;height:100svh;overflow:clip}
-.alap{position:absolute;width:var(--bw);height:var(--bh);left:calc(50vw - var(--bw)*.581);bottom:var(--bal);opacity:.27;filter:brightness(1.1)}
-[data-tema=vilagos] .alap{filter:invert(1);opacity:.2}
-.nyito.kep .alap{opacity:.62}
-.nyito canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
-.nyito.kesz canvas{opacity:1}
-.nyito.kesz .alap{visibility:hidden;transition:visibility 0s 1s}
-.nyito.mely.kesz canvas{transition:none}.nyito.mely.kesz .alap{transition:none}
-/* a fejléc alatt visszahúzódnak a billentyűk */
-.nyito .pin::after{content:"";position:absolute;inset:0 0 auto;height:clamp(110px,17svh,170px);background:linear-gradient(var(--hat) 22%,transparent);opacity:.86;pointer-events:none}
-/* a név a szóköz-billentyűn: a gomb helyéhez és méretéhez kötve, az alsó és felső köz egyforma */
-.szokoz{--koz:0em;--em:calc(var(--bw)*.0822);position:absolute;left:calc(50vw - var(--bw)*.2207);width:calc(var(--bw)*.4414);bottom:calc(var(--bal) + var(--bh)*.034);height:calc(var(--bh)*.166);pointer-events:none}
-.jel{position:absolute;left:50%;top:50%;font:700 var(--em)/1 Unique,sans-serif;white-space:nowrap;letter-spacing:var(--koz);translate:calc(-50% + var(--koz)*.5) calc(-50% + .0785em);transition:opacity .45s;color:var(--tinta)}
-.jel i{position:relative;display:inline-block;font-style:normal;text-shadow:0 0 .16em rgba(var(--rgb),.14);transition:text-shadow 1.2s}
-[data-tema=vilagos] .jel i{text-shadow:none}
-.gepelt{position:absolute;left:0;top:0;width:1em;height:1em;overflow:visible;fill:currentColor;fill-rule:evenodd}
-.jel sup{position:absolute;left:100%;top:0;font-size:.42em;line-height:1;font-weight:560;letter-spacing:0;transition:opacity .9s}
-/* nyitás: üres felület, csak az a billentyű látszik, amelyik éppen lemegy; utána lágyan előjön a többi */
-.indul .fej{opacity:0!important}
-.indul .alap{visibility:hidden}
-.indul .jel :is(i,sup),.jel.ir :is(i,sup){opacity:0}
-.jel.ir :is(i,sup){transition:none}
-.jel.ir i{text-shadow:0 0 .16em transparent}
+.pin>canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.pin>canvas.kesz{opacity:1}
+.mondat{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 var(--m) 3svh;transition:opacity .45s}
+.mondat :is(h1,h2){text-wrap:balance}
+.mondat p{max-width:27em;margin:22px 0 34px;text-wrap:balance}
+.mondat h2+.gomb{margin-top:38px}
+.mozog:not(.sima) :is(.mondat>*,.zaro:not(.allo) .apro){opacity:0;visibility:hidden}
+.mozog .zaro.allo .mondat>*{opacity:1;visibility:visible}
+.kontakt-van .mondat{opacity:0}
+.indul .fej>*,.repul .fej .logo{opacity:0!important;pointer-events:none}
 .rejt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* a ™ a dombornyomott név vállán */
-.tm{position:absolute;font:560 100px/1 Unique,sans-serif;letter-spacing:0;pointer-events:none;margin:-.08em 0 0 .06em}
+/* a ™ a króm név vállán; a névvel együtt repül a fejlécbe */
+.tm{position:absolute;left:0;top:0;font:560 100px/1 Unique,sans-serif;letter-spacing:0;pointer-events:none;color:var(--tinta);opacity:0;transform-origin:0 0;transition:opacity .28s}
+.tm.be{opacity:.86;transition:opacity .8s}
 
 /* színátmenetként megadva: sima háttérszínnel a Chromium a takart vászon túlsó felét hagyta ki, és fekete sáv maradt a kód helyén */
 .lap{position:relative;z-index:2;background:linear-gradient(var(--hat),var(--hat))}
 .perem{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:6vw;background:var(--hat);border-radius:6vw 6vw 0 0}
 /* domború 2-esek a háttérben */
+.perem.lent{bottom:auto;top:calc(100% - 1px);border-radius:0 0 6vw 6vw}
 .dombor{position:absolute;pointer-events:none;height:var(--dh);z-index:0}
 .lap>section>*:not(.dombor){position:relative;z-index:1}
+.sima .d3{visibility:hidden}
 .lap>section{position:relative}
 
+/* az ajánlat: egyetlen mondat, közvetlenül a nyitás után */
+.igeret{display:grid;justify-items:center;gap:38px;text-align:center;padding:calc(var(--koz)*1.15) var(--szel) calc(var(--koz)*.75)}
+.igeret p{max-width:17.5em;text-wrap:balance}
 /* mit csinálunk */
 .mit{padding-top:calc(var(--koz)*.9);overflow:clip}
 .d1{--dh:max(98vw,120svh);right:-36vw;top:-4vw;opacity:.8}
@@ -278,7 +270,20 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 
 /* precizitás: egy valódi kis oldal, amit a látogató állít át */
 .reszletek{padding:var(--koz) 0}
-.szinpad{--n:clamp(560px,82svh,720px);display:grid;grid-template-columns:minmax(300px,372px) 1fr;gap:clamp(24px,4vw,64px);align-items:center;width:var(--tart);height:var(--n);margin:clamp(48px,5vw,72px) auto 0;padding:clamp(24px,3vw,44px);border-radius:56px;background:var(--hat2)}
+/* sötét módban ez a szakasz világos: a hosszú sötét közepén itt gyullad fel a nappal, és a következő fotó köre ebből nő sötétre */
+[data-tema=sotet] :is(.reszletek,.ketten,.fej.vil){--hat:#f4f4f2;--hat2:#fff;--rgb:12,12,14;--tinta:#0c0c0e;--halk:#6e6e73;--lap:255,255,255;--feny:.8;color-scheme:light;color:var(--tinta)}
+[data-tema=sotet] :is(.reszletek,.ketten){background:var(--hat)}
+[data-tema=sotet] .munkak{padding-bottom:calc(var(--koz) + 6vw)}
+[data-tema=sotet] .reszletek{margin-top:-6vw;border-radius:6vw 6vw 0 0;padding-bottom:calc(var(--koz) + 10svh)}
+
+.szinpad{--n:clamp(620px,86svh,740px);display:grid;grid-template-columns:minmax(300px,372px) 1fr;gap:clamp(24px,4vw,64px);align-items:center;width:var(--tart);height:var(--n);margin:clamp(48px,5vw,72px) auto 0;padding:clamp(24px,3vw,44px);border-radius:56px;background:var(--hat2)}
+.bal{display:grid;gap:12px;align-content:center}
+/* a látogató a saját helye nevét írja be, és a kis oldal onnantól az övé */
+.neve{display:flex;align-items:center;gap:16px;height:56px;padding:0 8px 0 22px;border-radius:28px;box-shadow:inset 0 0 0 1.5px rgba(var(--rgb),.22);cursor:text;transition:box-shadow .4s,border-radius .6s var(--ki)}
+.neve:focus-within{box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.neve span{flex:none;color:var(--halk)}
+.neve input{flex:1;min-width:0;height:44px;padding-right:14px;font-weight:600;letter-spacing:var(--l17v);outline:0;text-overflow:ellipsis}
+.neve ::placeholder{color:rgba(var(--rgb),.42)}
 .valaszt{display:grid;gap:12px;justify-items:start}
 .valaszt li{width:max-content;max-width:100%;border-radius:28px;background:color-mix(in srgb,var(--tinta) 9%,var(--hat2));overflow:hidden;transition:background .5s}
 .valaszt li.akt{width:100%}
@@ -299,17 +304,17 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 .opcio button[aria-pressed=true]{background:var(--tinta);color:var(--hat);box-shadow:none}
 .opcio button:active{scale:.94}
 /* színminták: alap és tinta egy körben; a kiválasztott körül gyűrű */
-[aria-label=szin] button{width:44px;padding:0;display:grid;place-items:center;box-shadow:none}
-[aria-label=szin] button[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1.5px var(--tinta)}
-[aria-label=szin] i{width:32px;height:32px;border-radius:50%;background:linear-gradient(115deg,var(--a) 50%,var(--b) 50%);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.16)}
+[data-r=szin] .opcio button{width:44px;padding:0;display:grid;place-items:center;box-shadow:none}
+[data-r=szin] .opcio button[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1.5px var(--tinta)}
+[data-r=szin] .opcio i{width:32px;height:32px;border-radius:50%;background:linear-gradient(115deg,var(--a) 50%,var(--b) 50%);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.16)}
 [data-v="0"]{--a:#f1dfd2;--b:#651a2a}[data-v="1"]{--a:#e4cfa8;--b:#4a2c18}[data-v="2"]{--a:#e2e1c8;--b:#3f4a27}[data-v="3"]{--a:#dde4ea;--b:#1b3157}
 
 /* a minta: a méretei a saját szélességéhez igazodnak, mint egy valódi oldalon */
-@font-face{font-family:MTalpas;src:url(../fonts/minta-gloock-1.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MTalpas;src:url(../fonts/minta-gloock-1b.woff2) format("woff2");font-display:swap}
 @font-face{font-family:MTalpas;src:url(../fonts/minta-gloock-2.woff2) format("woff2");font-display:swap;unicode-range:U+150-151,U+170-171}
-@font-face{font-family:MSzeles;src:url(../fonts/minta-syne-1.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:MSzeles;src:url(../fonts/minta-syne-1b.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:MSzeles;src:url(../fonts/minta-syne-2.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+150-151,U+170-171}
-@font-face{font-family:MFinom;src:url(../fonts/minta-libre-caslon-display-1.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MFinom;src:url(../fonts/minta-libre-caslon-display-1b.woff2) format("woff2");font-display:swap}
 @font-face{font-family:MFinom;src:url(../fonts/minta-libre-caslon-display-2.woff2) format("woff2");font-display:swap;unicode-range:U+150-151,U+170-171}
 .ablakhely{height:100%;display:grid;place-items:center;min-width:0;container-type:size}
 .minta{--al:#f1dfd2;--ti:#5a1525;--go:#651a2a;--gs:#fbeee4;container-type:inline-size;position:relative;width:min(100cqw,100cqh*1.36);aspect-ratio:1.36;border-radius:22px;overflow:hidden;transform:translateZ(0);background:var(--al);color:var(--ti);transition:background .9s var(--sima),color .9s var(--sima);box-shadow:0 30px 80px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none}
@@ -326,9 +331,10 @@ input[type=radio]:checked{border-radius:50%;box-shadow:inset 0 0 0 6px var(--tin
 .mkep::after{content:"";position:absolute;inset:0 0 auto;height:42%;background:linear-gradient(rgba(34,21,9,.62),rgba(34,21,9,.34) 38%,transparent)}
 .minta[data-hangulat="1"] .mkep img+img{opacity:1}
 .mfej{position:absolute;inset:0 0 auto;display:flex;align-items:baseline;gap:2.8cqw;padding:2.5cqw 3.6cqw;font-size:max(13px,1.9cqw);color:#fff3df}
-.mfej b{margin-right:auto;font:var(--mt);font-size:1.5em;line-height:1}
+.mfej b{margin-right:auto;font:var(--mt);font-size:1.5em;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .malj{position:absolute;inset:64% 0 0;display:grid;grid-template-columns:auto 34cqw;justify-content:space-between;align-items:center;padding:0 3.6cqw;gap:3cqw}
-.mcim{font:var(--mt);font-size:calc(11.6cqw*var(--mm));line-height:1;letter-spacing:var(--ml);white-space:nowrap}
+.mcim,.mfej b{cursor:text}
+.mcim{font:var(--mt);font-size:calc(11.6cqw*var(--mm)*var(--fer,1));line-height:1;letter-spacing:var(--ml);white-space:nowrap}
 .minta{--mt:400 1em MTalpas,serif;--mm:1;--ml:-.012em}
 .minta[data-betu="1"]{--mt:700 1em Unique,sans-serif;--mm:1.62;--ml:0em}
 .minta[data-betu="2"]{--mt:700 1em MSzeles,sans-serif;--mm:.84;--ml:-.03em}
@@ -357,29 +363,119 @@ html:not(.mozog) .allj{display:none}
 .ablak img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .ablak .csak-vilagos img{object-position:50% 19%}
 [data-tema=sotet] .csak-vilagos,[data-tema=vilagos] .csak-sotet{display:none!important}
-/* névfal: króm név a sötétben, egyetlen lámpa */
-.fal canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
-.fal canvas.kesz{opacity:1}
-.fal p{display:none}
-.fal.kep .pin{display:grid;place-items:center}
-.fal.kep p{display:block;font:700 42vw/1 Unique,sans-serif;color:rgba(var(--rgb),.12)}
-.fal.kep .tm{display:none}
-.fal .tm{color:rgba(var(--rgb),.7)}
-.fal .tm.all{margin:0;transform-origin:0 0;transform:translate(-.08em,-.06em) rotate(-90deg)}
-
-/* a név tárgyakon */
-.targyak{display:grid;grid-template-columns:7fr 5fr;gap:14px;overflow:clip}
+/* a jel és a név tárgyakon */
+.targyak{display:grid;grid-template-columns:1.875fr 1fr;gap:14px;overflow:clip}
 .targyak figure{overflow:hidden;transform:translateZ(0)}
 .targyak img{width:100%;height:100%;object-fit:cover}
-.cimke,.kartya2{aspect-ratio:1.5}
-.boritek{grid-column:2;grid-row:1/3;align-self:center;aspect-ratio:.8}
-.kartya2{grid-column:1}
+.kartya2{aspect-ratio:1.5}
 .megallo{grid-column:1/-1;position:relative;height:min(100svh,62vw);margin-top:clamp(0px,5vw,90px)}
 .megallo img{object-position:50% 42%}
 .megallo::after{content:"";position:absolute;inset:0;background:#060607;opacity:0;pointer-events:none}
 
-/* menet: négy billentyű */
-.menet{padding:var(--koz) var(--szel) 0;overflow:clip}
+/* változatok: az oldal korábbi arcai csendben elúsznak oldalra, ahogy görgetnek */
+.valtozatok{padding:var(--koz) 0 0;overflow:clip}
+.sor{margin-top:clamp(44px,5vw,72px);overflow:auto hidden;scrollbar-width:none}
+.sor::-webkit-scrollbar{display:none}
+.sor ul{display:flex;gap:20px;width:max-content;padding:0 var(--szel)}
+.sor img{outline:1px solid rgba(var(--rgb),.13);outline-offset:-1px;width:31vw;height:auto;aspect-ratio:1.6;object-fit:cover;border-radius:28px}
+.sor span{display:block;margin-top:18px;color:var(--halk)}
+.sor li:last-child span{color:var(--tinta)}
+.sda .sor{overflow:visible;view-timeline:--so}
+.sda .sor ul{animation:oldalra linear both;animation-timeline:--so;animation-range:cover 24% cover 80%}
+@keyframes oldalra{to{translate:calc(100vw - 100%)}}
+
+/* így épül fel: a gombból kinyíló üres lap, rajta két egérrel, négy lépésben felépül az oldal (js/epul.js) */
+.epito{display:flex;justify-content:center;margin-top:clamp(44px,4.6vw,72px);padding:0 var(--m)}
+.epul{--hat:#1a1a1d;--hat2:#1a1a1c;--rgb:245,245,247;--tinta:#f5f5f7;--halk:#8e8e93;--lap:24,24,27;--feny:.16;--papir:#f4f4f2;color-scheme:dark;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--hat);color:var(--tinta);overflow:clip;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;outline:0}
+.epul::backdrop{background:none}
+.epul.var{background:var(--papir)}.var :is(.ep-lap,.ep-kod,.ep-eger,.ep-px){display:none}
+.epul :is(.ep-lap,.ep-lap *),.ep-lap ::before,.ep-lap ::after{transition:none!important;animation:none!important}
+.ep-lap{--hat:#f4f4f2;--hat2:#fff;--rgb:12,12,14;--tinta:#0c0c0e;--halk:#6e6e73;--lap:255,255,255;--feny:.8;color-scheme:light;position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;color:var(--tinta)}
+.ep-papir{position:relative;background:var(--papir);overflow:clip}
+.ep-tobbi{padding-top:100svh}
+.ep-sz{position:relative}
+.ep-sz>*{margin-top:0!important}
+.ep-tobbi :is(.munkak,.reszletek){background:none!important;border-radius:0!important;padding:calc(var(--koz)*.7) 0!important}
+.ep-tobbi .igeret{padding-block:calc(var(--koz)*.7)}
+.ep-mondat{height:64svh}
+.ep-mondat .mondat{padding-bottom:0}
+.ep-ablak{height:100svh;margin-top:var(--koz)!important}
+.ep-tobbi .galeria{overflow:hidden}
+.ep-tobbi .ablak{clip-path:none}.ep-tobbi .ablak img{transform:none}
+/* minden addig rejtve, amíg sorra nem kerül; a réteg csak saját magát mutatja meg, a benne lévőket nem */
+.ep-tobbi *{visibility:hidden!important}
+.epul.mer .ep-tobbi .mondat>*,.ep-tobbi .mondat>*{opacity:1!important}
+.ep-tobbi .ep-lat,.ep-tobbi .ep-lat:is(.gomb,.neve,.nyito-gomb,button,h1,h2,p,figcaption,.mgomb,.mcim,.mfej>*,.msz span) *,.ep-tobbi .ep-lat:is(li,picture,.mkep,.ablak) :is(figure,picture,img){visibility:visible!important}
+.ep-tobbi .ep-lat:not(.mkep)::after{visibility:inherit}
+.ep-fej>*{opacity:0}.ep-fej .jobbra{opacity:1}.ep-fej .jobbra>*{opacity:0}.ep-fej .ep-lat{opacity:1}
+.ep-racs{position:absolute;inset:0;width:var(--tart);margin:auto;display:grid;grid-template-columns:repeat(12,1fr);gap:20px;opacity:0}
+.ep-racs i{background:rgba(12,12,14,.03)}
+.ep-vaz{position:absolute;inset:0;overflow:clip;pointer-events:none}
+.ep-vaz>i{position:absolute;visibility:hidden;display:grid;place-items:center;background:#dcdcda}
+.ep-vaz>.doboz{background:#e9e9e7}.ep-vaz>.kep{background:#cfcfcd}
+.ep-vaz span{color:rgba(12,12,14,.62);font-weight:600;letter-spacing:var(--l17v);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ep-elso{position:absolute;overflow:clip;background:var(--hat);color:var(--tinta);container:ep/inline-size}
+.ep-nev{position:absolute;left:50%;top:50%;transform-origin:50% 50%}
+.ep-nev canvas{position:absolute;inset:0;width:100%;height:100%}
+.ep-lapos{position:absolute;inset:0;display:grid;place-content:center;font:700 27vw/1 Unique,sans-serif}
+.ep-alap{position:absolute;visibility:hidden;font-size:48px}
+.ep-fej{position:absolute;inset:0 0 auto;height:78px;top:20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(20px,3.2cqw,60px)}
+.ep-fej .kapszula{height:46px;padding:0 7px 0 22px!important;gap:16px;margin:0}
+.ep-fej .kapszula::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+.ep-fej .kapszula .nyil{display:grid}
+.ep-fej .jobbra{gap:clamp(20px,1.8cqw,32px)!important;translate:none}
+.ep-fej .menugomb{width:46px}
+@container ep (max-width:760px){.ep-fej{height:68px;top:6px}.ep-fej .kapszula{height:44px;padding-left:17px!important;gap:9px}.ep-fej .jobbra{gap:18px!important}.ep-fej .menugomb{width:40px}.ep-fej :is(.hanggomb,.menugomb,.valto){padding-inline:9px;margin-inline:-9px}}
+@container ep (max-width:430px){.ep-fej .kapszula .nyil{display:none}.ep-fej .kapszula{padding-right:17px!important}}
+.ep-jel{position:absolute;left:0;top:0;width:1px;height:1px;background:var(--tinta);transform-origin:0 0;visibility:hidden}
+/* a kód: a bal oldalon íródik, és ami kész, az a lapon azonnal látszik */
+.ep-kod{position:absolute;left:max(6vw,24px);top:50%;translate:0 -50%;font:500 clamp(15px,1.28vw,21px)/1.75 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;letter-spacing:0;white-space:pre;color:#8e8e93;visibility:hidden}
+.ep-kod p{height:1lh}
+.ep-kod code{font:inherit;display:inline-block}
+.k-n{color:#f5f5f7}.k-t{color:#4fd3e6}.k-e{color:#ff8a5c}
+.ep-kod .ep-jel{visibility:inherit;width:2px;height:1.2em;top:.27em;margin-left:2px;background:#f5f5f7}
+.ep-px{position:absolute;left:0;top:0;font-weight:600;letter-spacing:var(--l17v);font-variant-numeric:tabular-nums;opacity:0}
+.ep-eger{position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;transform-origin:0 0;pointer-events:none}
+.ep-eger svg{position:absolute;left:-3px;top:-2px;width:26px;height:26px;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.ep-eger path{fill:#0c0c0e;stroke:#fff;stroke-width:1.3;stroke-linejoin:round}
+.ep-b path{fill:#fff;stroke:#0c0c0e}
+.ep-eger .hz{visibility:hidden}.ep-eger.huz .ny{visibility:hidden}.ep-eger.huz .hz{visibility:inherit}
+.ep-eger.huz svg{translate:-10px -10px}
+/* vezérlő: a négy szó egyben a négy fejezet; rájuk kattintva ugrik, húzva visszatekerhető */
+.ep-ved{opacity:0;position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;transition:opacity .5s;pointer-events:none}
+.ep-ved>*{height:56px;border-radius:28px;background:#3a3a3d;pointer-events:auto}
+.ep-ved>div{display:flex;padding:0 14px;touch-action:none}
+.ep-ved [role=group] button{position:relative;padding:0 14px 3px;font-weight:600;letter-spacing:var(--l17v);color:#b4b4b9;transition:color .4s;outline-offset:-6px}
+.ep-ved [aria-current=true]{color:#f5f5f7!important}
+@media(hover:hover){.ep-ved [role=group] button:hover{color:#f5f5f7}}
+.ep-ved [role=group] i{position:absolute;left:14px;right:14px;bottom:10px;height:3px;border-radius:2px;background:rgba(245,245,247,.2);overflow:hidden}
+.ep-ved b{display:block;height:100%;background:#f5f5f7;transform:scaleX(0);transform-origin:0 50%}
+.ep-ved>button{position:relative;width:56px;flex:none;transition:scale .35s var(--ki),border-radius .6s var(--ki)}
+.ep-ved>button:active{scale:.94}
+@media(hover:hover){.ep-ved>button:hover{border-radius:12px}}
+.ep-allj i{position:absolute;left:22px;top:20px;width:4px;height:16px;border-radius:1.5px;background:#f5f5f7;transition:clip-path .4s,width .5s var(--ki),left .5s var(--ki)}
+.ep-allj i+i{left:30px}
+.all .ep-allj i{left:22px;width:15px;border-radius:0;clip-path:polygon(0 0,100% 50%,100% 50%,0 100%)}
+.all .ep-allj i+i{opacity:0}
+.ep-zar i{position:absolute;left:18px;top:27px;width:20px;height:2px;border-radius:1px;background:#f5f5f7;rotate:45deg}
+.ep-zar i+i{rotate:-45deg}
+.ep-fedo{position:absolute;inset:0;pointer-events:none;opacity:0}
+html:not(.mozog) .ep-allj{display:none}
+@media(max-width:760px){
+  .ep-racs{grid-template-columns:repeat(4,1fr);gap:14px}.ep-racs i:nth-child(n+5){display:none}
+  .ep-kod{top:max(9svh,64px);translate:none}
+  .ep-eger svg{width:23px;height:23px}
+  /* keskeny képernyőn csak az éppen futó rész neve látszik, alatta mind a négy sáv */
+  .ep-ved{gap:8px;padding:0 max(14px,env(safe-area-inset-left))}.ep-ved>*{height:48px;border-radius:24px}
+  .ep-ved>div{position:relative;flex:1;max-width:340px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 20px}
+  .ep-ved [role=group] button{position:static;display:flex;align-items:flex-end;padding:0 0 9px;outline-offset:-4px}
+  .ep-ved [role=group] i{position:static;flex:1}
+  .ep-ved [role=group] span{position:absolute;left:20px;top:9px;font-size:16px;opacity:0;transition:opacity .35s}.ep-ved [aria-current=true] span{opacity:1}
+  .ep-ved>button{width:48px}.ep-allj i{left:18px;top:16px}.ep-allj i+i{left:26px}.all .ep-allj i{left:18px}.ep-zar i{left:14px;top:23px}
+}
+
+/* menet: négy lépés */
+.menet{padding:var(--koz) var(--szel) calc(var(--koz)*.8);overflow:clip}
 .d3{--dh:max(84vw,110svh);left:-27vw;top:2vw}
 .gombok{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px}
 .gombok li{position:relative;min-height:400px;padding:26px 28px 32px;display:flex;flex-direction:column;border-radius:28px;background:color-mix(in srgb,var(--hat) 74%,transparent);transition:border-radius .9s var(--sima),scale .4s var(--ki)}
@@ -387,7 +483,6 @@ html:not(.mozog) .allj{display:none}
 .gombok:not(:hover) li.akt::after,.gombok li:hover::after{box-shadow:inset 0 0 0 1.5px rgba(var(--rgb),.86),inset 0 0 26px rgba(var(--rgb),.07),0 0 34px rgba(var(--rgb),.09)}
 .gombok li::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:radial-gradient(min(34vw,520px) circle at var(--ex,-60vw) var(--ey,0),var(--tinta),transparent 72%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .szam{font-size:48px;font-weight:600;line-height:1;letter-spacing:var(--l48)}
-.szam i{display:block;font-size:.62em;line-height:1;height:.92em}
 .gombok h3{margin-top:auto;padding-top:40px}
 .gombok p{margin-top:12px;min-height:5.9em;text-wrap:pretty}
 @media(hover:hover){.gombok li:hover{border-radius:56px}}
@@ -395,44 +490,36 @@ html:not(.mozog) .allj{display:none}
 .gombok li.le{scale:.975}
 .gombok li:active{scale:.985}
 
-/* vége */
-.veg{padding:clamp(200px,28vw,480px) var(--m) clamp(150px,20vw,340px);text-align:center;overflow:clip}
-.d4{--dh:max(118vw,130svh);left:50%;margin-left:-46vw;top:-14vw}
-.veg .t21{max-width:19em;margin:20px auto 34px;text-shadow:0 0 14px var(--hat),0 0 30px var(--hat);text-wrap:balance}
-.veg::after{content:"";position:absolute;inset:auto 0 0;height:24vw;background:linear-gradient(transparent,var(--hat))}
-.lab{position:relative;z-index:2;background:var(--hat);padding:clamp(30px,3vw,60px) var(--m) 34px;text-align:center}
-.nev{font-family:Unique,sans-serif;display:flex;justify-content:center;font-size:38vw;line-height:1;letter-spacing:-.006em;font-weight:700;user-select:none;-webkit-user-select:none;height:.86em;margin-top:-.06em}
-.lab ul{margin-top:clamp(50px,5vw,100px);display:grid;gap:8px;justify-items:center}
-.apro{display:flex;justify-content:center;gap:34px;color:var(--halk);margin-top:clamp(40px,4vw,70px)}
+/* a lezárás: egyetlen mondat, egyetlen gomb */
+.zaro{z-index:1}
+.apro{position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:34px;padding:0 var(--m) 30px;color:var(--halk)}
 
 /* görgetéshez kötött mozgás */
-.sda .nyito{height:330svh;view-timeline:--ny}
-.sda .lap{margin-top:-100svh}
-.sda .nyito .pin,.sda .ketten .pin{position:sticky;top:0}
+html:not(.sima) .nyito{height:460svh}
+html:not(.sima) .nyito .pin{position:sticky;top:0}
+html:not(.sima) .lap{margin-top:-100svh}
+html:not(.sima) .zaro:not(.allo){height:330svh;margin-top:-100svh}
+html:not(.sima) .zaro:not(.allo) .pin{position:sticky;top:0}
+.sda .ketten .pin{position:sticky;top:0}
 .sda .perem{animation:kisimul linear both;animation-timeline:view();animation-range:entry 100% cover 88%}
 @keyframes kisimul{to{transform:translateY(100%)}}
-.sda .szokoz{animation:elhal linear both;animation-timeline:--ny;animation-range:contain 0% contain 16%}
-@keyframes elhal{to{opacity:0}}
+.sda .perem.lent{animation-name:kikerekul;animation-range:cover 0% cover 62%}
+@keyframes kikerekul{from{transform:translateY(-100%)}}
 .sda .dombor{animation:uszik linear both;animation-timeline:view()}
 @keyframes uszik{from{transform:translateY(var(--u0,9vw))}to{transform:translateY(var(--u1,-9vw))}}
 .sda .d1{--u0:4vw;--u1:150svh}
 .sda .d2{animation:none}
-.sda .d4{--u0:6vw;--u1:-3vw}
 .sda .ketten{height:230svh;view-timeline:--ke}
 .sda .ablak{animation:kerekbol linear both;animation-timeline:--ke;animation-range:entry 45% contain 52%}
 @keyframes kerekbol{from{clip-path:inset(29svh calc(50vw - 21svh) round 21svh)}to{clip-path:inset(0 0 round 0px)}}
 .sda .ablak img{animation:hatrebb linear both;animation-timeline:--ke;animation-range:entry 45% contain 60%}
 @keyframes hatrebb{from{transform:scale(1.22)}to{transform:none}}
 
-/* a lámpa útja a néven, utána a tárgyak: mozgás közben kerekek, megérkezve szögletesek */
-.sda .fal{height:290svh;view-timeline:--fa}
-.sda .fal .pin{position:sticky;top:0}
-.sda .fal .tm{animation:felfeny linear both;animation-timeline:--fa;animation-range:contain 62% contain 82%}
-@keyframes felfeny{from{opacity:0}to{opacity:1}}
-.sda :is(.cimke,.boritek,.kartya2){animation:szogletesre linear both;animation-timeline:view();animation-range:entry 0% cover 46%}
+/* a tárgyak: mozgás közben kerekek, megérkezve szögletesek */
+.sda :is(.boritek,.kartya2){animation:szogletesre linear both;animation-timeline:view();animation-range:entry 0% cover 46%}
 @keyframes szogletesre{from{border-radius:var(--r0,26vw)}to{border-radius:0}}
-.cimke{--r0:0 30vw 30vw 0}.boritek{--r0:21vw}.kartya2{--r0:0 30vw 0 0}
-.sda :is(.cimke,.boritek,.kartya2) img{animation:hatrebb linear both;animation-timeline:view();animation-range:cover 0% cover 70%}
+.boritek{--r0:21vw}.kartya2{--r0:0 30vw 30vw 0}
+.sda :is(.boritek,.kartya2) img{animation:hatrebb linear both;animation-timeline:view();animation-range:cover 0% cover 70%}
 /* a megállóban felkapcsolódik a fény, ahogy odaérünk */
 .sda .megallo::after{animation:felkapcsol linear both;animation-timeline:view();animation-range:entry 45% contain 0%}
 @keyframes felkapcsol{from{opacity:.86}to{opacity:0}}
@@ -444,7 +531,6 @@ html:not(.mozog) .allj{display:none}
 @keyframes tema{from{clip-path:inset(var(--vy) calc(100vw - var(--vx)) calc(100vh - var(--vy)) var(--vx) round 40vmax)}to{clip-path:inset(0 0 0 0 round 0)}}
 
 @media(max-aspect-ratio:95/100){
-  :root{--bw:205vw;--bal:max(7svh,78px)}
   .megallo{height:min(100svh,152vw)}
   .megallo img{object-position:100% 50%}
 }
@@ -499,19 +585,23 @@ html:not(.mozog) .allj{display:none}
   .minta{width:100%;aspect-ratio:.76;border-radius:28px;box-shadow:none}
   .mkep{height:57%}.mkep img{object-position:100% 50%}
   .mfej{font-size:14px;gap:14px;padding:16px 18px}.mfej b{font-size:19px}
+  .mfej.hosszu span+span{display:none}
   .malj{inset:57% 0 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:0 18px}
-  .mcim{font-size:calc(15.4cqw*var(--mm))}.minta[data-betu="1"]{--mm:1.42}
+  .mcim{font-size:calc(15.4cqw*var(--mm)*var(--fer,1))}.minta[data-betu="1"]{--mm:1.42}
   .msz{font-size:15px;max-width:19em}.mgomb{font-size:15px;margin-top:12px}
   .valaszt{margin-top:18px;grid-template-columns:repeat(4,auto);gap:0 4px;justify-content:space-between}
   .valaszt li,.valaszt li.akt{display:contents}
   .nyito-gomb{height:44px;width:auto;padding:0 clamp(8px,2.7vw,13px);border-radius:22px;justify-content:center;font-size:16px}.nyito-gomb i{display:none}
   .akt .nyito-gomb{background:color-mix(in srgb,var(--tinta) 13%,var(--hat2))}
   .reszl{grid-column:1/-1;grid-row:2;grid-template-rows:1fr;transition:opacity .4s}
-  .reszl>div{padding:18px 6px 0}.reszl p{min-height:4.4em}.opcio{padding:14px 0 2px}.opcio:not([aria-label=szin]) button{flex:1 1 auto;padding:0 9px;text-align:center}
+  .reszl>div{padding:18px 6px 0}.reszl p{min-height:4.4em}.opcio{padding:14px 0 2px}.valaszt li:not([data-r=szin]) .opcio button{flex:1 1 auto;padding:0 9px;text-align:center}
   .targyak{grid-template-columns:1fr;gap:0}
-  .boritek,.cimke,.kartya2{grid-area:auto;aspect-ratio:1}
-  .cimke img{object-position:56% 50%}.kartya2 img{object-position:78% 50%}
-  .cimke{--r0:0 60vw 0 0}.boritek{--r0:60vw}.kartya2{--r0:0 0 0 60vw}
+  .boritek,.kartya2{aspect-ratio:1}
+  .kartya2 img{object-position:78% 50%}
+  .boritek{--r0:60vw}.kartya2{--r0:0 60vw 0 0}
+  .sor img{width:66vw;border-radius:24px}.sor ul{gap:14px}
+  .bal{display:contents}.neve{margin-top:14px}
+  .mondat h2+.gomb{margin-top:30px}.igeret{gap:30px}
   .megallo{height:100svh;margin:0}.megallo img{object-position:100% 50%}
   .gombok{grid-template-columns:1fr;gap:12px}
   .gombok li{min-height:0;padding:22px 24px 24px;display:grid;grid-template-columns:74px 1fr;column-gap:10px;align-items:start}
@@ -520,14 +610,8 @@ html:not(.mozog) .allj{display:none}
   .gombok p{min-height:0}
   .gombok li::before{display:none}
   .d3{--dh:160vw;left:-60vw}
-  .veg{padding-block:52vw 44vw}
-  .d4{--dh:178vw;margin-left:-70vw;top:-10vw}
-  .nev{font-size:43vw}
-  .lab{padding-bottom:96px}
-  .lab li a{display:block;padding:5px 0}
-  .apro{flex-direction:column;gap:4px}
+  .apro{gap:18px;font-size:15px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
 }
-/* görgetés-idővonal nélkül a nyitó egy képernyő */
 html:not(.sda) .perem{display:none}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}::view-transition-new(root){animation:none}}
 @media(max-width:760px) and (max-height:720px){.lapka-be{padding-top:66px;gap:10px}.lapka form{gap:4px}}

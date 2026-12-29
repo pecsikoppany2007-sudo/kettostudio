@@ -23,9 +23,10 @@ export function galeria(sz,{mozog,hang}){
     if(telt>=IDO){telt=0;lep((n+1)%li.length)}
     kor=requestAnimationFrame(ora);
   }
+  const ALLJ=allj.getAttribute('aria-label');
   function allapot(){
     sz.classList.toggle('fut',fut);sz.classList.toggle('all',fut&&all());
-    allj.setAttribute('aria-label',fut?'a lapozás megállítása':'a lapozás indítása');
+    allj.setAttribute('aria-label',fut?ALLJ:allj.dataset.indit);
     if(!all()&&!kor){kezdet=performance.now();kor=requestAnimationFrame(ora)}
   }
   const megall=()=>{if(fut){fut=false;allapot()}};
